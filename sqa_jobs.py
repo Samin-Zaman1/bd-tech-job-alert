@@ -724,6 +724,36 @@ def _salary_range(salary):
     return (min(nums), max(nums)) if nums else None
 
 
+# Approximate rates to USD, only for ordering jobs by salary across currencies.
+_USD_RATE = {"USD": 1, "EUR": 1.08, "GBP": 1.27, "CHF": 1.12, "CAD": 0.73, "AUD": 0.66, "NZD": 0.6, "SGD": 0.74,
+             "AED": 0.27, "SEK": 0.095, "NOK": 0.093, "DKK": 0.145, "PLN": 0.25, "CZK": 0.043, "RON": 0.22,
+             "BRL": 0.18, "MXN": 0.055, "INR": 0.012, "PKR": 0.0036, "PHP": 0.017, "MYR": 0.22, "JPY": 0.0067,
+             "BDT": 0.0082}
+_PER_YEAR = {"hour": 2080, "day": 260, "week": 52, "month": 12, "year": 1, "annual": 1}
+
+
+def salary_usd(salary, region="bd"):
+    """The top of a salary range as USD per year (approximate), or None when it gives no amount or an
+    unknown currency. Taka amounts with no period are monthly, as Bdjobs lists them; other currencies
+    with no period are yearly. A bare number counts as taka on the Bangladesh board."""
+    rng = _salary_range(salary)
+    if not rng or not rng[1]:
+        return None
+    s = salary.lower()
+    if re.search(r"\btk\b|৳|\bbdt\b|taka", s) or (region == "bd" and not re.search(r"[a-z$€£]{1,3}\s*\d", s)):
+        currency = "BDT"
+    elif "$" in s:
+        currency = "USD"
+    elif "€" in s or "£" in s:
+        currency = "EUR" if "€" in s else "GBP"
+    else:
+        currency = next((c for c in _USD_RATE if re.search(rf"\b{c.lower()}\b", s)), None)
+    if not currency:
+        return None
+    period = next((p for p in _PER_YEAR if p in s), "month" if currency == "BDT" else "year")
+    return round(rng[1] * _PER_YEAR[period] * _USD_RATE[currency])
+
+
 def _same_job_by_email(a, b):
     """Two jobs tied together by an apply email: the same address, or one's email domain naming the
     other's company (career@pridesys.com ↔ "Pridesys IT Limited"). The title wording may differ, but
@@ -929,7 +959,9 @@ def notify(cfg, jobs, header):
 # --------------------------------------------------------------------------- #
 
 def write_report(con, new_ids):
-    rows = con.execute("SELECT * FROM jobs WHERE archived_at='' ORDER BY first_seen DESC, posted DESC").fetchall()
+    # applied and archived jobs are done with: they're left out, as on the main lists in the UI
+    rows = con.execute("SELECT * FROM jobs WHERE archived_at='' AND status<>'applied'"
+                       " ORDER BY first_seen DESC, posted DESC").fetchall()
     e = html.escape
     trs = "".join(
         f'<tr class="{"new" if r["id"] in new_ids else ""}"><td>{e(r["first_seen"][:16].replace("T", " "))}</td>'
@@ -972,6 +1004,52 @@ def is_sqa(cfg, job):
             or bool(re.search(f["tech_company"], company, re.I)))
 
 
+# "5+ years of experience", "3-5 years of hands-on QA experience", "at least 4 years", "minimum 2 yrs"
+_YEARS_ASKED = re.compile(r"\b(\d{1,2})\s*\+?\s*(?:(?:-|–|to)\s*\d{1,2}\s*\+?\s*)?(?:years?|yrs?)\b(?=[^.]{0,40}\bexperience)"
+                          r"|\b(?:at least|minimum(?: of)?|min\.?)\s*(\d{1,2})\s*\+?\s*(?:years?|yrs?)\b", re.I)
+# Experience levels (Himalayas / Jobicy give these instead of years) that ask for more than a few years.
+_SENIOR_LEVELS = {"senior", "lead", "principal", "staff", "manager", "director", "executive"}
+
+
+def years_asked(job):
+    """The fewest years of experience a posting asks for, or None when it doesn't say. Bdjobs'
+    experience field ("At least 3 years", "2 to 5 years") wins; otherwise the lowest figure in the
+    title or description, so "3+ years of experience, 5+ preferred" counts as 3."""
+    years = _years(job.get("experience"))
+    if years is not None:
+        return years
+    text = " ".join(str(job.get(k) or "") for k in ("title", "text", "post_text"))
+    found = [int(a or b) for a, b in _YEARS_ASKED.findall(text)]
+    found = [n for n in found if n <= 12]  # "20 years of experience" is the company talking, not the ask
+    return min(found) if found else None
+
+
+def experience_ok(cfg, job):
+    """False when a posting asks for more than filters.max_years of experience: by the years it
+    states, or by a level list with no entry or mid level ("Senior", "Senior, Manager").
+    Postings that say neither are kept."""
+    most = cfg["filters"].get("max_years")
+    if most is None:
+        return True
+    years = years_asked(job)
+    if years is not None:
+        return years <= most
+    levels = {w.strip().lower() for w in re.split(r"[,/]", job.get("experience") or "") if w.strip()}
+    return not (levels and levels <= _SENIOR_LEVELS)
+
+
+def archive_over_experience(cfg, con):
+    """Archive tracked jobs you haven't touched (new, no notes) that ask for more than
+    filters.max_years, judged by their stored experience field. Returns how many."""
+    now = dt.datetime.now().isoformat(timespec="seconds")
+    rows = con.execute("SELECT id, title, experience FROM jobs WHERE archived_at='' AND status='new'"
+                       " AND notes='' AND saved_at='' AND applied_at=''").fetchall()
+    ids = [r["id"] for r in rows if not experience_ok(cfg, {"title": r["title"], "experience": r["experience"]})]
+    con.executemany("UPDATE jobs SET archived_at=? WHERE id=?", [(now, i) for i in ids])
+    con.commit()
+    return len(ids)
+
+
 def fit_score(cfg, job):
     """How well a job matches your profile: the summed weights of the config fit.terms found in its
     title, experience and (where the source gives one) description. Returns (score, "label +3, …")."""
@@ -1009,6 +1087,10 @@ def run_check(cfg, force_companies=False):
         global_jobs, first_global = fetch_global(cfg, con, force_companies)
         found.extend(global_jobs)
 
+    over = [j for j in found if not experience_ok(cfg, j)]
+    if over:
+        log.info("skipped %d jobs asking for more than %s years", len(over), cfg["filters"]["max_years"])
+    found = [j for j in found if experience_ok(cfg, j)]
     for j in found:
         j["fit"], j["fit_terms"] = fit_score(cfg, j)
     reposters = (cfg.get("dedupe") or {}).get("reposters", [])
@@ -1016,6 +1098,9 @@ def run_check(cfg, force_companies=False):
     merged = merge_duplicates(con, reposters)
     if merged:
         log.info("removed %d duplicate jobs", merged)
+    archived = archive_over_experience(cfg, con)
+    if archived:
+        log.info("archived %d tracked jobs asking for more than %s years", archived, cfg["filters"]["max_years"])
     write_report(con, {j["id"] for j in new})
     log.info("%d new jobs", len(new))
 

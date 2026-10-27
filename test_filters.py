@@ -54,10 +54,10 @@ DROP = [
 
 
 # filters.skip_level: seniority you don't want (checked separately; the lists above ignore it).
-SKIPPED_LEVELS = ["Junior SQA Engineer", "Jr. QA Engineer", "QA Tester Entry Level", "Associate SQA Engineer",
-                  "QA Manager", "Senior QA Manager - Fully Remote", "Head of QA", "Director of Quality Engineering"]
+SKIPPED_LEVELS = ["QA Manager", "Senior QA Manager - Fully Remote", "Head of QA", "Director of Quality Engineering"]
 KEPT_LEVELS = ["SQA Engineer", "Senior SQA Engineer", "QA Automation Engineer II", "Mid-Level SQA Engineer",
-               "QA Lead", "SQA Intern"]
+               "QA Lead", "SQA Intern", "Junior SQA Engineer", "Jr. QA Engineer", "QA Tester Entry Level",
+               "Associate SQA Engineer"]
 
 
 class TitleFilters(unittest.TestCase):
@@ -91,6 +91,61 @@ class TitleFilters(unittest.TestCase):
         for title, company in DROP:
             with self.subTest(title=title, company=company):
                 self.assertFalse(self.kept(title, company))
+
+
+class Experience(unittest.TestCase):
+    """filters.max_years (3): entry-level up to 3 years is kept, more is dropped, unstated is kept."""
+    cfg = {"filters": {"max_years": 3}}
+    KEPT = [
+        {"experience": "At least 1 year"}, {"experience": "2 to 3 years"}, {"experience": "At least 3 years"},
+        {"experience": "2 to 5 years"},  # the minimum counts
+        {"experience": "Entry-level"}, {"experience": "Mid-level, Entry-level"}, {"experience": "Mid-level"},
+        {"experience": ""}, {"experience": "Apply: career@pridesys.com"},
+        {"title": "Senior SQA Engineer"},  # a title alone doesn't say how many years
+        {"text": "You have 3+ years of experience in QA; 5+ years of automation experience is a plus."},
+        {"text": "Founded 20 years ago, with 25 years of experience serving clients."},
+        {"text": "2-4 years of hands-on testing experience."},
+    ]
+    DROPPED = [
+        {"experience": "At least 5 years"}, {"experience": "4 to 6 years"}, {"experience": "Senior"},
+        {"experience": "Senior, Manager"},
+        {"text": "We need 5+ years of experience in software testing."},
+        {"text": "Requirements: at least 4 years in QA automation."},
+        {"post_text": "Minimum 6 years of QA experience required."},
+    ]
+
+    def test_kept(self):
+        for job in self.KEPT:
+            with self.subTest(job=job):
+                self.assertTrue(sqa_jobs.experience_ok(self.cfg, job))
+
+    def test_dropped(self):
+        for job in self.DROPPED:
+            with self.subTest(job=job):
+                self.assertFalse(sqa_jobs.experience_ok(self.cfg, job))
+
+
+class Salary(unittest.TestCase):
+    """salary_usd: the top of the range per year in USD, so pay in different currencies can be ordered."""
+
+    def test_amounts(self):
+        cases = [
+            ("Tk. 50000 - 60000 (Monthly)", "bd", 5904),  # 60,000 × 12 × 0.0082
+            ("35000", "bd", 3444),  # a bare number on the Bangladesh board: taka a month
+            ("USD 40,000–85,000 / annual", "global", 85000),
+            ("USD 500–1,000 / monthly", "global", 12000),
+            ("USD 35–40 / hourly", "global", 83200),
+            ("EUR 1,500–2,000 / monthly", "global", 25920),
+            ("$90,000", "global", 90000),
+        ]
+        for salary, region, usd in cases:
+            with self.subTest(salary=salary):
+                self.assertEqual(sqa_jobs.salary_usd(salary, region), usd)
+
+    def test_no_amount(self):
+        for salary in ("", "--", "Negotiable", "XYZ 5,000 / monthly"):
+            with self.subTest(salary=salary):
+                self.assertIsNone(sqa_jobs.salary_usd(salary, "global"))
 
 
 class Duplicates(unittest.TestCase):

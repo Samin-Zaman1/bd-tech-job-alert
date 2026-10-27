@@ -87,7 +87,8 @@ def list_jobs():
     con = sqa_jobs.db_connect()
     try:
         rows = con.execute("SELECT * FROM jobs ORDER BY first_seen DESC, posted DESC").fetchall()
-        return [dict(r) for r in rows]
+        # salary_usd: the top of the salary range per year in USD (approximate), for sorting by pay
+        return [{**dict(r), "salary_usd": sqa_jobs.salary_usd(r["salary"], r["region"])} for r in rows]
     finally:
         con.close()
 

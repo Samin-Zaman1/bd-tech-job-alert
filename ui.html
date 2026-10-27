@@ -337,7 +337,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
       <div class="seg" id="modeSeg"></div>
       <select id="srcFilter" aria-label="Source"></select>
       <select id="sortBy" aria-label="Sort">
-        <option value="fit">Best fit first</option>
+        <option value="fit">Highest salary, then best fit</option>
         <option value="new">Newest first</option>
       </select>
     </div>
@@ -594,6 +594,11 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
           <textarea id="fEx" rows="4" data-path="filters.exclude" data-regex></textarea>
           <div class="hint">Checked against the title, and against the company for weak-title matches.</div>
         </div>
+        <div class="field">
+          <label for="fYears">Most years of experience asked</label>
+          <input type="number" id="fYears" min="0" max="15" data-path="filters.max_years" data-type="int">
+          <div class="hint">Jobs asking for more are skipped (entry-level up to this is kept). Jobs that don't say are kept.</div>
+        </div>
       </div>
     </div>
 
@@ -806,7 +811,7 @@ function renderJobs() {
   const modes = MODES[filter.region];
   if (!modes.some(m => m[0] === filter[modeKey])) filter[modeKey] = modes[0][0];
   $("#modeSeg").innerHTML = modes.map(([k, l, fn]) =>
-    `<button data-mode="${k}" aria-pressed="${filter[modeKey] === k}">${l}<span class="c">${inRegion.filter(j => active(j) && fn(j)).length}</span></button>`).join("");
+    `<button data-mode="${k}" aria-pressed="${filter[modeKey] === k}">${l}<span class="c">${inRegion.filter(j => active(j) && !MINE.includes(j.status) && fn(j)).length}</span></button>`).join("");
   $$("#modeSeg button").forEach(b => b.onclick = () => setFilter({ [modeKey]: b.dataset.mode }));
   const modeFn = modes.find(m => m[0] === filter[modeKey])[2];
   const base = inRegion.filter(modeFn);
@@ -839,11 +844,13 @@ function renderJobs() {
     !q || [j.title, j.company, j.location, j.notes, j.salary].some(v => (v || "").toLowerCase().includes(q)));
   // Applied: oldest application first (the ones due a follow-up), undated ones last.
   // Saved for later: closest deadline first (apply before it closes), then the longest-waiting.
-  // Otherwise jobs arrive newest first, and a stable sort by fit keeps that order within each score.
+  // Otherwise jobs arrive newest first. The default sort puts jobs that state a salary first, highest
+  // pay first (salary_usd: per year in USD, to compare currencies), then the rest by fit; the sort is
+  // stable, so equal ones stay newest first.
   const dl = j => { const d = new Date(j.deadline); return isNaN(d) ? Infinity : d.getTime(); };
   if (applied) shown.sort((a, b) => (a.applied_at || "9").localeCompare(b.applied_at || "9"));
   else if (saved) shown.sort((a, b) => dl(a) - dl(b) || (a.saved_at || "9").localeCompare(b.saved_at || "9"));
-  else if (filter.sort === "fit") shown.sort((a, b) => (b.fit || 0) - (a.fit || 0));
+  else if (filter.sort === "fit") shown.sort((a, b) => (b.salary_usd || 0) - (a.salary_usd || 0) || (b.fit || 0) - (a.fit || 0));
   shownIds = shown.map(j => j.id);
   selected = new Set(shownIds.filter(id => selected.has(id)));  // drop selections no longer visible
 
@@ -924,7 +931,7 @@ function jobHTML(j) {
   const global = regionOf(j) === "global";
   const meta = [
     !global && clean(j.location) && `<span>${I.pin}${esc(j.location)}</span>`,
-    clean(j.salary) && `<span>${I.money}${esc(j.salary)}</span>`,
+    clean(j.salary) && `<span title="${j.salary_usd ? `About $${j.salary_usd.toLocaleString()} a year at most` : ""}">${I.money}${esc(j.salary)}</span>`,
     clean(j.experience) && `<span>${I.brief}${esc(j.experience)}</span>`,
     dl && `<span class="${dl.soon ? "soon" : ""}">${I.clock}${esc(dl.text)}</span>`,
     j.posted && `<span>${I.cal}Posted ${esc(ago(j.posted) || j.posted)}</span>`,
