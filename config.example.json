@@ -532,6 +532,7 @@
     "himalayas": {
       "enabled": true,
       "country": "Bangladesh",
+      "archive_after_days": 7,
       "queries": [
         "qa engineer",
         "sdet",

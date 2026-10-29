@@ -1050,6 +1050,22 @@ def archive_over_experience(cfg, con):
     return len(ids)
 
 
+def archive_unlisted_himalayas(cfg, con):
+    """Archive tracked Himalayas jobs you haven't touched (new, no notes) that its searches haven't
+    returned for himalayas.archive_after_days: Himalayas takes postings down early, and their page
+    then redirects to himalayas.app/jobs. Only after a search that worked. Returns how many."""
+    days = ((cfg.get("global") or {}).get("himalayas") or {}).get("archive_after_days", 7)
+    ran = meta_get(con, "global", {})
+    if not days or "found" not in ran.get("sources", {}).get("himalayas", {}):
+        return 0
+    cutoff = (dt.datetime.fromisoformat(ran["checked"]) - dt.timedelta(days=days)).isoformat(timespec="seconds")
+    now = dt.datetime.now().isoformat(timespec="seconds")
+    cur = con.execute("UPDATE jobs SET archived_at=? WHERE source='Himalayas' AND archived_at='' AND status='new'"
+                      " AND notes='' AND saved_at='' AND applied_at='' AND last_seen<?", (now, cutoff))
+    con.commit()
+    return cur.rowcount
+
+
 def fit_score(cfg, job):
     """How well a job matches your profile: the summed weights of the config fit.terms found in its
     title, experience and (where the source gives one) description. Returns (score, "label +3, …")."""
@@ -1101,6 +1117,9 @@ def run_check(cfg, force_companies=False):
     archived = archive_over_experience(cfg, con)
     if archived:
         log.info("archived %d tracked jobs asking for more than %s years", archived, cfg["filters"]["max_years"])
+    unlisted = archive_unlisted_himalayas(cfg, con)
+    if unlisted:
+        log.info("archived %d Himalayas jobs no longer listed", unlisted)
     write_report(con, {j["id"] for j in new})
     log.info("%d new jobs", len(new))
 

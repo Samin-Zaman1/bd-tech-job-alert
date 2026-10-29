@@ -69,7 +69,7 @@ Optional source for "We're hiring an SQA engineer…" posts, which aren't job li
 
 ## Global remote jobs
 `config.json → global` searches remote SQA jobs, at most every `check_every_hours` (default 6):
-- **Himalayas:** `himalayas.queries`, restricted to jobs open to `himalayas.country` (Bangladesh), up to `pages` × 20 per search.
+- **Himalayas:** `himalayas.queries`, restricted to jobs open to `himalayas.country` (Bangladesh), up to `pages` × 20 per search. Himalayas often takes postings down early, and their link then goes to its general jobs page. So tracked Himalayas jobs you haven't touched move to the Archive once its searches haven't returned them for `archive_after_days` (default 7, 0 turns this off). Jobs you've saved, applied to or noted are left alone. A posting can also drop out of the search results while still live, so check the Archive if one you wanted disappears.
 - **Jobicy:** `jobicy.tags`, plus the latest jobs in each region of `jobicy.geos` (`apac`).
 - **RemoteOK**, **Working Nomads**, **We Work Remotely:** their latest postings.
 - **LinkedIn** (off by default): a worldwide remote search. Its cards show where the employer is, not who may apply, so almost nothing passes the Bangladesh filter, and it's often rate-limited.
