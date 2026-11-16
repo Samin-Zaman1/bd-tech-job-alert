@@ -16,7 +16,14 @@
     "Cypress",
     "Appium",
     "JMeter",
-    "ISTQB"
+    "ISTQB",
+    "SQA Engineer",
+    "QA Engineer",
+    "QA Analyst",
+    "Software Engineer in Test",
+    "Test Developer",
+    "Quality Engineer",
+    "Automation Engineer"
   ],
   "filters": {
     "_help": "strong_title: unambiguous software-testing titles (SQA, SDET, QA Engineer, Software Engineer in Test, Functional Tester, UAT Analyst, Playwright/Selenium/Cypress...), always kept. weak_title: vague titles (QA Executive, Quality Engineer, QC Engineer, Tester...), kept only on a company careers page, in Bdjobs' IT category, or when the company name matches tech_company. exclude: industry words (garments, pharma, lab, PLC, call center...) that drop a job: checked in the title, and in the company name for weak matches. max_years: drop jobs asking for more years of experience than this (entry-level up to it is kept; jobs that don't say are kept).",
@@ -25,7 +32,7 @@
     "tech_company": "\\b(it|ict|software|soft|tech|techno|technology|technologies|solutions?|digital|fintech|systems?|labs?|apps?|bpo|ai|cloud|saas|web|data|cyber|telecom|interactive|studios?|games?|infotech|innovations?|computing|networks?|platforms?|limited \\(it\\))\\b",
     "exclude": "\\b(garments?|textiles?|knit|knitting|denim|apparel|fabric|dyeing|washing|sewing|sweaters?|woven|fashion|food|foods|pharma|pharmaceuticals?|chemist|chemicals?|medical|diagnostics|hospital|civil|construction|welding|electrical|mechanical|lab|laborator(?:y|ies)|leather|footwear|plastic|packaging|cement|steel|feed|tea|merchandis\\w*|qa/qc|qc/qa|qc ?& ?qa|qa ?& ?qc|qa-qc|qc-qa|buying house|supplier|plc|scada|instrumentation|industrial|hvac|rpa|call cent(?:er|re)|contact cent(?:er|re)|customer (?:service|care)|marketing automation|ndt|dairy|poultry|cosmetics?|toiletries|printing|yarn|spinning|accessories|trims|ceramics?|glass|paint|beverage|bakery|frozen|seafood|agro|fertilizer|automobile|automotive|vehicle|tyre|battery|cable|power plant|substation|generator|transformer|rmg|sample|embroidery|audit|auditor|raters?|annotators?|inspection|inspectors?)\\b",
     "skip_level": "\\b(manager|head|director|vp|vice president)\\b",
-    "max_years": 3
+    "max_years": 4
   },
   "fit": {
     "_help": "Scores how well each job matches your CV (Playwright/TypeScript, API testing, automation, SaaS; ~3 years). Each term found in the title, experience or description adds its weight; best fits sort first on the board.",
@@ -45,23 +52,27 @@
       {"label": "Platform-specific", "pattern": "\\b(sap|salesforce|servicenow|pega|guidewire|dynamics 365)\\b", "weight": -3},
       {"label": "Hardware/embedded", "pattern": "\\bembedded\\b|firmware|hardware|\\bkernel\\b|automotive", "weight": -3},
       {"label": "Other language required", "pattern": "(?:fluent|native|proficien\\w*)[^.]{0,40}\\b(german|french|spanish|dutch|japanese|portuguese|italian|polish|arabic)\\b|\\(m/[fw]/d\\)", "weight": -3},
+      {"label": "4 years asked", "pattern": "(?<![-\\u2013\\d] )(?<![-\\u2013\\d])(?<!to )\\b4\\s*\\+?\\s*(?:years|yrs)", "weight": -1},
       {"label": "5+ years asked", "pattern": "(?<![-\\u2013\\d] )(?<![-\\u2013\\d])(?<!to )\\b(?:[5-9]|1[0-9])\\s*\\+?\\s*(?:years|yrs)", "weight": -2}
     ]
   },
   "dedupe": {
     "_help": "reposters: recruiter/aggregator accounts that re-post other companies' jobs under their own name. Their copy of a job already tracked (same title, same board) is treated as a duplicate.",
-    "reposters": ["nextjobz"]
+    "reposters": [
+      "nextjobz"
+    ]
   },
   "sources": {
     "bdjobs": true,
     "linkedin": true,
+    "skilljobs": true,
+    "nextjobz": true,
     "companies": true,
     "linkedin_posts": true,
-    "jobgether": true,
-    "global": true
+    "jobgether": true
   },
   "companies": {
-    "_help": "type: html (plain careers page), easyjobs, lever, greenhouse, ashby or bjit. location (optional regex) keeps only matching roles of a global company.",
+    "_help": "type: html (plain careers page), easyjobs, lever, greenhouse, ashby, recruitee, smartrecruiters or bjit. location (optional regex) keeps only matching roles of a global company.",
     "check_every_hours": 24,
     "delay_seconds": 2,
     "list": [
@@ -319,136 +330,28 @@
         "enabled": true
       },
       {
-        "name": "Canonical",
-        "url": "https://job-boards.greenhouse.io/canonical",
-        "type": "greenhouse",
-        "board": "global",
+        "name": "Next Ventures",
+        "url": "https://career.nextventures.io/",
+        "type": "recruitee",
         "enabled": true
       },
       {
-        "name": "GitLab",
-        "url": "https://job-boards.greenhouse.io/gitlab",
-        "type": "greenhouse",
-        "board": "global",
+        "name": "Polygon Technology",
+        "url": "https://jobs.smartrecruiters.com/PolygonTechnology",
+        "type": "smartrecruiters",
         "enabled": true
       },
       {
-        "name": "Wikimedia Foundation",
-        "url": "https://job-boards.greenhouse.io/wikimedia",
-        "type": "greenhouse",
-        "board": "global",
+        "name": "Gigalogy",
+        "url": "https://jobs.smartrecruiters.com/GigalogyInc",
+        "type": "smartrecruiters",
+        "location": "Dhaka|BD",
         "enabled": true
       },
       {
-        "name": "OKX",
-        "url": "https://job-boards.greenhouse.io/okx",
-        "type": "greenhouse",
-        "board": "global",
-        "enabled": true
-      },
-      {
-        "name": "Bybit",
-        "url": "https://job-boards.greenhouse.io/bybit",
-        "type": "greenhouse",
-        "board": "global",
-        "enabled": true
-      },
-      {
-        "name": "Binance",
-        "url": "https://job-boards.greenhouse.io/binance",
-        "type": "greenhouse",
-        "board": "global",
-        "enabled": true
-      },
-      {
-        "name": "Binance (Lever)",
-        "url": "https://jobs.lever.co/binance",
-        "type": "lever",
-        "board": "global",
-        "enabled": true
-      },
-      {
-        "name": "Brave",
-        "url": "https://job-boards.greenhouse.io/brave",
-        "type": "greenhouse",
-        "board": "global",
-        "enabled": true
-      },
-      {
-        "name": "Toptal",
-        "url": "https://jobs.lever.co/toptal",
-        "type": "lever",
-        "board": "global",
-        "enabled": true
-      },
-      {
-        "name": "Supabase",
-        "url": "https://jobs.ashbyhq.com/supabase",
-        "type": "ashby",
-        "board": "global",
-        "enabled": true
-      },
-      {
-        "name": "PostHog",
-        "url": "https://jobs.ashbyhq.com/posthog",
-        "type": "ashby",
-        "board": "global",
-        "enabled": true
-      },
-      {
-        "name": "Railway",
-        "url": "https://jobs.ashbyhq.com/railway",
-        "type": "ashby",
-        "board": "global",
-        "enabled": true
-      },
-      {
-        "name": "Zapier",
-        "url": "https://jobs.ashbyhq.com/zapier",
-        "type": "ashby",
-        "board": "global",
-        "enabled": true
-      },
-      {
-        "name": "ClickUp",
-        "url": "https://jobs.ashbyhq.com/clickup",
-        "type": "ashby",
-        "board": "global",
-        "enabled": true
-      },
-      {
-        "name": "Phantom",
-        "url": "https://jobs.ashbyhq.com/phantom",
-        "type": "ashby",
-        "board": "global",
-        "enabled": true
-      },
-      {
-        "name": "Alchemy",
-        "url": "https://jobs.ashbyhq.com/alchemy",
-        "type": "ashby",
-        "board": "global",
-        "enabled": true
-      },
-      {
-        "name": "Buffer",
-        "url": "https://jobs.ashbyhq.com/buffer",
-        "type": "ashby",
-        "board": "global",
-        "enabled": true
-      },
-      {
-        "name": "Parity Technologies",
-        "url": "https://jobs.ashbyhq.com/parity",
-        "type": "ashby",
-        "board": "global",
-        "enabled": true
-      },
-      {
-        "name": "Nethermind",
-        "url": "https://jobs.ashbyhq.com/nethermind",
-        "type": "ashby",
-        "board": "global",
+        "name": "Portonics",
+        "url": "https://jobs.smartrecruiters.com/PortonicsLimited",
+        "type": "smartrecruiters",
         "enabled": true
       }
     ]
@@ -473,7 +376,16 @@
       "API Testing",
       "Selenium",
       "Cypress",
-      "Appium"
+      "Appium",
+      "SQA Engineer",
+      "QA Engineer",
+      "QA Analyst",
+      "Test Analyst",
+      "Software Engineer in Test",
+      "Quality Engineer",
+      "Automation Engineer",
+      "Manual Testing",
+      "Postman"
     ],
     "location": "Bangladesh",
     "posted_within_seconds": 2592000,
@@ -482,6 +394,28 @@
     "delay_seconds": 5,
     "_help": "keywords are combined into one OR search ranked by relevance; paging stops after stop_after_empty_pages pages in a row with no QA match, or when results run out.",
     "label_work_mode": true
+  },
+  "skilljobs": {
+    "_help": "skill.jobs search page; each search returns every matching job (it's a small board).",
+    "searches": [
+      "qa",
+      "sqa",
+      "test",
+      "quality",
+      "automation"
+    ]
+  },
+  "nextjobz": {
+    "_help": "NextJobz job search; 10 jobs a page, up to `pages` pages per search.",
+    "searches": [
+      "sqa",
+      "qa",
+      "software tester",
+      "test engineer",
+      "quality assurance",
+      "automation"
+    ],
+    "pages": 3
   },
   "notify": {
     "desktop": true,
@@ -509,7 +443,11 @@
       "hiring SQA Dhaka",
       "hiring QA engineer Bangladesh",
       "hiring software tester Dhaka",
-      "QA automation hiring Dhaka"
+      "QA automation hiring Dhaka",
+      "hiring SQA Chittagong",
+      "looking for SQA engineer Dhaka",
+      "hiring junior SQA Bangladesh",
+      "hiring QA automation engineer Bangladesh"
     ]
   },
   "jobgether": {
@@ -519,62 +457,5 @@
     "max_offers": 40,
     "show_browser": false,
     "cookie": ""
-  },
-  "global": {
-    "_help": "Remote SQA jobs (the Global board). eligibility = who may apply. only_open_to_bd keeps just jobs open worldwide, to Asia/APAC or to Bangladesh; set it false to keep every remote job (notify_restricted then decides whether those alert). LinkedIn is off because its cards show where the employer is, not who may apply.",
-    "check_every_hours": 6,
-    "only_open_to_bd": true,
-    "notify_restricted": false,
-    "linkedin_pages": 6,
-    "linkedin": {
-      "enabled": false
-    },
-    "himalayas": {
-      "enabled": true,
-      "country": "Bangladesh",
-      "archive_after_days": 7,
-      "queries": [
-        "qa engineer",
-        "sdet",
-        "test automation",
-        "software tester",
-        "qa automation",
-        "quality assurance",
-        "test engineer",
-        "qa analyst",
-        "qa tester",
-        "manual qa",
-        "playwright",
-        "api testing",
-        "postman",
-        "typescript qa",
-        "selenium",
-        "cypress"
-      ],
-      "pages": 5
-    },
-    "jobicy": {
-      "enabled": true,
-      "tags": [
-        "qa engineer",
-        "test automation",
-        "sdet",
-        "quality assurance",
-        "software tester",
-        "playwright"
-      ],
-      "geos": [
-        "apac"
-      ]
-    },
-    "remoteok": {
-      "enabled": true
-    },
-    "workingnomads": {
-      "enabled": true
-    },
-    "weworkremotely": {
-      "enabled": true
-    }
   }
 }

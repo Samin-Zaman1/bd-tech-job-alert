@@ -4,6 +4,7 @@ Run after editing config.json -> filters:
     py test_filters.py
 """
 
+import json
 import unittest
 
 import sqa_jobs
@@ -30,12 +31,16 @@ STRONG = [
     "Robot Framework Developer", "ISTQB Certified Tester",
     "UAT Analyst", "UAT Tester", "Quality Assurance Engineer", "Quality Assurance Analyst",
     "Quality Assurance Automation Engineer", "Quality Engineer (Automation)", "Quality Engineering - Software",
+    # related titles the searches now ask for
+    "Test Developer", "Test Automation Developer", "Software Developer in Test", "Engineer in Test",
+    "QA Engineer Intern", "SQA Engineer (Junior)", "Quality Engineer - QA", "Senior SQA Engineer",
 ]
 
 # Vague titles: kept at a software company or on a company careers page, dropped elsewhere.
 WEAK = [
     "QA Executive", "Quality Assurance Executive", "QA Specialist", "QA Officer", "QA Manager", "Quality Engineer",
     "Quality Analyst", "Tester", "Testing Executive", "QC Engineer", "Automation Engineer",
+    "Quality Engineering Specialist", "Junior Automation Engineer",
 ]
 
 # Look-alikes from manufacturing, labs, call centers and industrial automation.
@@ -93,6 +98,44 @@ class TitleFilters(unittest.TestCase):
                 self.assertFalse(self.kept(title, company))
 
 
+class MaxYears(unittest.TestCase):
+    """config.json's own limit: 4-year roles are kept (ranked lower by fit), 5+ are dropped."""
+    cfg = sqa_jobs.load_config()
+
+    def test_limit(self):
+        self.assertTrue(sqa_jobs.experience_ok(self.cfg, {"experience": "At least 4 years"}))
+        self.assertTrue(sqa_jobs.experience_ok(self.cfg, {"experience": "4+ years"}))
+        self.assertFalse(sqa_jobs.experience_ok(self.cfg, {"experience": "At least 5 years"}))
+        score, terms = sqa_jobs.fit_score(self.cfg, {"experience": "4+ years"})
+        self.assertIn("4 years asked", terms)
+        self.assertNotIn("4 years asked", sqa_jobs.fit_score(self.cfg, {"experience": "2 to 4 years"})[1])
+
+
+class NewSources(unittest.TestCase):
+    """Parsing of the skill.jobs and NextJobz pages, on trimmed copies of their markup."""
+
+    def test_nextjobz_card(self):
+        body = ('<p>11 Jobs Found</p><a class="x" href="/jobs/qa-engineer-sky-soft-limited-dhaka-IJOB202677622">'
+                '<h3>QA Engineer (Sky Soft Limited)</h3><p>JSK Group</p><svg><path/></svg><span>2+ years</span>'
+                '<span>Full-time</span><span>Dhaka</span><span>Negotiable</span><span>Software testing</span>'
+                '<span>Quality Assurance</span><span>Deadline</span><span>25 Nov, 2026</span></a><footer>About</footer>')
+        cards = list(sqa_jobs._nextjobz_cards(body))
+        self.assertEqual(len(cards), 1)
+        path, jid, parts = cards[0]
+        self.assertEqual(jid, "IJOB202677622")
+        self.assertEqual(parts, ["QA Engineer (Sky Soft Limited)", "JSK Group", "2+ years", "Full-time", "Dhaka",
+                                 "Negotiable", "Software testing", "Quality Assurance", "Deadline", "25 Nov, 2026"])
+        self.assertEqual(sqa_jobs._date_iso(parts[-1], "%d %b, %Y"), "2026-11-25")
+        for kind in ("Full-time", "On-Site", "Remote", "Internship"):
+            self.assertRegex(kind, sqa_jobs._NJ_TYPE)
+
+    def test_next_payload(self):
+        jobs = [{"slug": "qa-engineer-intern-kaizenext-hX1", "title": "QA Engineer Intern (Kaizenext)"}]
+        chunk = json.dumps(json.dumps({"initialJobs": jobs}))[1:-1]  # escaped like a JS string, as on the page
+        body = f'<script>self.__next_f.push([1,"{chunk}"])</script>'
+        self.assertEqual(sqa_jobs._next_value(sqa_jobs._next_payload(body), "initialJobs"), jobs)
+
+
 class Experience(unittest.TestCase):
     """filters.max_years (3): entry-level up to 3 years is kept, more is dropped, unstated is kept."""
     cfg = {"filters": {"max_years": 3}}
@@ -130,22 +173,23 @@ class Salary(unittest.TestCase):
 
     def test_amounts(self):
         cases = [
-            ("Tk. 50000 - 60000 (Monthly)", "bd", 5904),  # 60,000 × 12 × 0.0082
-            ("35000", "bd", 3444),  # a bare number on the Bangladesh board: taka a month
-            ("USD 40,000–85,000 / annual", "global", 85000),
-            ("USD 500–1,000 / monthly", "global", 12000),
-            ("USD 35–40 / hourly", "global", 83200),
-            ("EUR 1,500–2,000 / monthly", "global", 25920),
-            ("$90,000", "global", 90000),
+            ("Tk. 50000 - 60000 (Monthly)", 5904),  # 60,000 × 12 × 0.0082
+            ("Tk. 20,000–25,000", 2460),  # skill.jobs: taka with no period is monthly
+            ("35000", 3444),  # a bare number: taka a month
+            ("USD 40,000–85,000 / annual", 85000),
+            ("USD 500–1,000 / monthly", 12000),
+            ("USD 35–40 / hourly", 83200),
+            ("EUR 1,500–2,000 / monthly", 25920),
+            ("$90,000", 90000),
         ]
-        for salary, region, usd in cases:
+        for salary, usd in cases:
             with self.subTest(salary=salary):
-                self.assertEqual(sqa_jobs.salary_usd(salary, region), usd)
+                self.assertEqual(sqa_jobs.salary_usd(salary), usd)
 
     def test_no_amount(self):
         for salary in ("", "--", "Negotiable", "XYZ 5,000 / monthly"):
             with self.subTest(salary=salary):
-                self.assertIsNone(sqa_jobs.salary_usd(salary, "global"))
+                self.assertIsNone(sqa_jobs.salary_usd(salary))
 
 
 class Duplicates(unittest.TestCase):

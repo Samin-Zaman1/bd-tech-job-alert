@@ -84,13 +84,6 @@ textarea { height: auto; padding: 9px 11px; resize: vertical; font-family: "Casc
 input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
 /* ---------- Jobs view ---------- */
-.region-tabs { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-.region-tabs button { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-weight: 600; cursor: pointer; box-shadow: var(--shadow); }
-.region-tabs button svg { width: 17px; height: 17px; }
-.region-tabs button[aria-selected="true"] { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
-.region-tabs .c { font-weight: 500; color: var(--faint); font-variant-numeric: tabular-nums; }
-.region-tabs button[aria-selected="true"] .c { color: var(--accent); }
-.region-note { color: var(--faint); font-size: 12.5px; margin-left: auto; }
 .pill.mode { background: var(--violet-soft); color: var(--violet); font-weight: 500; }
 .pill.open { background: var(--green-soft); color: var(--green); font-weight: 500; }
 .pill.restricted { background: var(--amber-soft); color: var(--amber); font-weight: 500; }
@@ -285,8 +278,6 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
   .job .side { grid-column: 2; }
   .side { flex-direction: row; justify-content: space-between; align-items: center; }
   .seg { overflow-x: auto; max-width: 100%; }
-  .region-tabs button { flex: 1; justify-content: center; padding: 0 10px; }
-  .region-note { margin-left: 0; width: 100%; }
 }
 </style>
 </head>
@@ -317,17 +308,6 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
 <main>
   <!-- ================= Jobs ================= -->
   <section class="view" id="view-jobs">
-    <div class="region-tabs" id="regionTabs" role="tablist" aria-label="Board">
-      <button role="tab" data-region="bd">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-7-10a7 7 0 0 1 14 0c0 5.65-7 10-7 10z"/><circle cx="12" cy="11" r="2.5"/></svg>
-        <span>Bangladesh</span><span class="c"></span>
-      </button>
-      <button role="tab" data-region="global">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-        <span>Global remote</span><span class="c"></span>
-      </button>
-      <span class="region-note" id="regionNote"></span>
-    </div>
     <div class="stats" id="stats"></div>
     <div class="toolbar">
       <div class="search">
@@ -454,6 +434,32 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
           </div>
         </div>
         <div class="toggle-row sub">
+          <div><div class="t">skill.jobs</div><div class="d">Bangladeshi job board, strong on entry-level and internship roles.</div></div>
+          <label class="switch"><input type="checkbox" data-path="sources.skilljobs"><span></span></label>
+        </div>
+        <div class="sub field" data-show="sources.skilljobs">
+          <span class="label">skill.jobs searches</span>
+          <div class="chips" data-path="skilljobs.searches"></div>
+          <div class="hint">Each search returns every matching job; your filters then keep the QA ones.</div>
+        </div>
+        <div class="toggle-row sub">
+          <div><div class="t">NextJobz</div><div class="d">Bangladeshi job board.</div></div>
+          <label class="switch"><input type="checkbox" data-path="sources.nextjobz"><span></span></label>
+        </div>
+        <div class="sub" data-show="sources.nextjobz" style="display:grid;gap:16px">
+          <div class="field">
+            <span class="label">NextJobz searches</span>
+            <div class="chips" data-path="nextjobz.searches"></div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="njPages">Pages per search</label>
+              <input type="number" id="njPages" min="1" max="10" data-path="nextjobz.pages" data-type="int">
+              <div class="hint">10 jobs per page.</div>
+            </div>
+          </div>
+        </div>
+        <div class="toggle-row sub">
           <div><div class="t">LinkedIn hiring posts</div><div class="d">“We’re hiring an SQA engineer…” posts, read with your own LinkedIn login.</div></div>
           <label class="switch"><input type="checkbox" data-path="sources.linkedin_posts"><span></span></label>
         </div>
@@ -480,61 +486,8 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
     </div>
 
     <div class="card">
-      <div class="card-head"><h2>Global remote jobs</h2><p>Remote SQA roles anywhere in the world, on the Global board.</p></div>
+      <div class="card-head"><h2>Jobgether</h2><p>Your Jobgether matches that are open in Bangladesh.</p></div>
       <div class="card-body">
-        <div class="toggle-row">
-          <div><div class="t">Search for global remote jobs</div><div class="d">Each job shows who can apply. Most “remote” roles are limited to one country or region.</div></div>
-          <label class="switch"><input type="checkbox" data-path="sources.global"><span></span></label>
-        </div>
-        <div style="display:grid;gap:16px" data-show="sources.global">
-          <div class="grid2">
-            <div class="field">
-              <label for="glEvery">Search every (hours)</label>
-              <input type="number" id="glEvery" min="1" max="72" data-path="global.check_every_hours" data-type="int">
-              <div class="hint">“Check now” always includes it.</div>
-            </div>
-          </div>
-          <div class="toggle-row">
-            <div><div class="t">Only keep roles open to Bangladesh</div><div class="d">On: roles limited to other countries or regions (e.g. “Only United States”) are skipped. Worldwide, Asia, APAC and Bangladesh roles are kept.</div></div>
-            <label class="switch"><input type="checkbox" data-path="global.only_open_to_bd"><span></span></label>
-          </div>
-          <div class="toggle-row">
-            <div><div class="t">Alert for restricted roles too</div><div class="d">Only matters when the switch above is off. Off: only roles open to Bangladesh alert you; restricted ones still appear on the board.</div></div>
-            <label class="switch"><input type="checkbox" data-path="global.notify_restricted"><span></span></label>
-          </div>
-          <div class="toggle-row sub">
-            <div><div class="t">LinkedIn (worldwide, remote)</div><div class="d">Uses your LinkedIn keywords above. Its location is where the employer hires from, not who may apply, so few roles pass the Bangladesh filter, and it is often rate-limited.</div></div>
-            <label class="switch"><input type="checkbox" data-path="global.linkedin.enabled"><span></span></label>
-          </div>
-          <div class="toggle-row sub">
-            <div><div class="t">Himalayas</div><div class="d">Remote job board that lists location restrictions for every job; searched for roles open to Bangladesh.</div></div>
-            <label class="switch"><input type="checkbox" data-path="global.himalayas.enabled"><span></span></label>
-          </div>
-          <div class="field" data-show="global.himalayas.enabled">
-            <span class="label">Himalayas searches</span>
-            <div class="chips" data-path="global.himalayas.queries"></div>
-          </div>
-          <div class="toggle-row sub">
-            <div><div class="t">Jobicy</div><div class="d">Remote job board.</div></div>
-            <label class="switch"><input type="checkbox" data-path="global.jobicy.enabled"><span></span></label>
-          </div>
-          <div class="field" data-show="global.jobicy.enabled">
-            <span class="label">Jobicy tags</span>
-            <div class="chips" data-path="global.jobicy.tags"></div>
-          </div>
-          <div class="toggle-row sub">
-            <div><div class="t">RemoteOK</div><div class="d">Its latest remote postings, filtered to QA roles.</div></div>
-            <label class="switch"><input type="checkbox" data-path="global.remoteok.enabled"><span></span></label>
-          </div>
-          <div class="toggle-row sub">
-            <div><div class="t">Working Nomads</div><div class="d">Its latest remote postings, filtered to QA roles.</div></div>
-            <label class="switch"><input type="checkbox" data-path="global.workingnomads.enabled"><span></span></label>
-          </div>
-          <div class="toggle-row sub">
-            <div><div class="t">We Work Remotely</div><div class="d">Its latest remote postings, filtered to QA roles.</div></div>
-            <label class="switch"><input type="checkbox" data-path="global.weworkremotely.enabled"><span></span></label>
-          </div>
-        </div>
         <div class="toggle-row">
           <div><div class="t">Jobgether matches</div><div class="d">The jobs on your Jobgether matches page, read with your own Jobgether login.</div></div>
           <label class="switch"><input type="checkbox" data-path="sources.jobgether"><span></span></label>
@@ -549,7 +502,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
             <input type="password" id="jgCookie" autocomplete="off" spellcheck="false" placeholder="Paste the Cookie header here" data-path="jobgether.cookie">
             <div class="hint">Reuses the browser you're already logged in with, so you don't need the login button. On jobgether.com/talent/matches press F12 → Network → reload → click the “matches” request → Request Headers → copy the value of <b>cookie</b>. Paste a fresh one when it expires (you'll be notified). Stored only in config.json on this computer.</div>
           </div>
-          <div class="hint" style="margin-top:-8px">Without a cookie, uses your account through a separate Chrome profile in this folder. Remote matches go on the Global board, labelled with who can apply (the “Only keep roles open to Bangladesh” switch applies); hybrid and on-site matches in Bangladesh go on the Bangladesh board. Only QA roles your filters accept are kept.</div>
+          <div class="hint" style="margin-top:-8px">Without a cookie, uses your account through a separate Chrome profile in this folder. Only matches open in Bangladesh (remote, hybrid or on-site) whose QA role your filters accept are kept.</div>
           <div class="grid2">
             <div class="field">
               <label for="jgEvery">Read matches every (hours)</label>
@@ -765,14 +718,14 @@ function deadlineInfo(s) {
 /* Jobs                                                                */
 /* ------------------------------------------------------------------ */
 let jobs = [];
-let filter = { status: "inbox", q: "", source: "", region: "bd", mode: "all", elig: "open", sort: "fit" };
+let filter = { status: "inbox", q: "", source: "", mode: "all", sort: "fit" };
 let openNotes = new Set();
 try { Object.assign(filter, JSON.parse(localStorage.getItem("sqa.filter") || "{}"), { q: "" }); } catch {}
 if (filter.status === "new") filter.status = "inbox";  // the separate New list became Inbox
 
 const active = j => !j.archived_at;
 // Saved for later and Applied are your own lists: a job in one of them shows only there,
-// and each covers both boards.
+// whatever the work-mode and source filters.
 const MINE = ["saved", "applied"];
 const SEGMENTS = [
   ["inbox", "Inbox", j => active(j) && j.status === "new"],
@@ -790,33 +743,20 @@ async function loadJobs() {
   catch (e) { $("#jobList").innerHTML = `<div class="empty"><b>Couldn't load jobs</b>${esc(e.message)}</div>`; }
 }
 
-// Second filter row: work arrangement on the Bangladesh board, who may apply on the Global board.
-const MODES = {
-  bd: [["all", "All", () => true], ["remote", "Remote", j => j.work_mode === "remote"],
-       ["hybrid", "Hybrid", j => j.work_mode === "hybrid"], ["onsite", "On-site", j => j.work_mode !== "remote" && j.work_mode !== "hybrid"]],
-  global: [["open", "Open to Bangladesh", j => !!j.open_to_bd], ["all", "All remote", () => true]],
-};
+// Second filter row: work arrangement.
+const MODES = [["all", "All", () => true], ["remote", "Remote", j => j.work_mode === "remote"],
+               ["hybrid", "Hybrid", j => j.work_mode === "hybrid"], ["onsite", "On-site", j => j.work_mode !== "remote" && j.work_mode !== "hybrid"]];
 const MODE_LABEL = { remote: "Remote", hybrid: "Hybrid", onsite: "On-site" };
-const regionOf = j => j.region || "bd";
 
 function renderJobs() {
-  renderRegionNote();
-  $$("#regionTabs button").forEach(b => {
-    b.setAttribute("aria-selected", b.dataset.region === filter.region);
-    const n = jobs.filter(j => regionOf(j) === b.dataset.region && active(j) && j.status === "new").length;
-    b.querySelector(".c").textContent = n;
-  });
-  const inRegion = jobs.filter(j => regionOf(j) === filter.region);
-  const modeKey = filter.region === "global" ? "elig" : "mode";
-  const modes = MODES[filter.region];
-  if (!modes.some(m => m[0] === filter[modeKey])) filter[modeKey] = modes[0][0];
-  $("#modeSeg").innerHTML = modes.map(([k, l, fn]) =>
-    `<button data-mode="${k}" aria-pressed="${filter[modeKey] === k}">${l}<span class="c">${inRegion.filter(j => active(j) && !MINE.includes(j.status) && fn(j)).length}</span></button>`).join("");
-  $$("#modeSeg button").forEach(b => b.onclick = () => setFilter({ [modeKey]: b.dataset.mode }));
-  const modeFn = modes.find(m => m[0] === filter[modeKey])[2];
-  const base = inRegion.filter(modeFn);
+  if (!MODES.some(m => m[0] === filter.mode)) filter.mode = MODES[0][0];
+  $("#modeSeg").innerHTML = MODES.map(([k, l, fn]) =>
+    `<button data-mode="${k}" aria-pressed="${filter.mode === k}">${l}<span class="c">${jobs.filter(j => active(j) && !MINE.includes(j.status) && fn(j)).length}</span></button>`).join("");
+  $$("#modeSeg button").forEach(b => b.onclick = () => setFilter({ mode: b.dataset.mode }));
+  const modeFn = MODES.find(m => m[0] === filter.mode)[2];
+  const base = jobs.filter(modeFn);
 
-  // Saved for later and Applied are each one list across both boards (and every work mode and source).
+  // Saved for later and Applied are each one list across every work mode and source.
   const mine = s => jobs.filter(j => active(j) && j.status === s);
   const count = s => base.filter(j => active(j) && j.status === s).length;
   $("#stats").innerHTML = [
@@ -829,7 +769,7 @@ function renderJobs() {
   $("#statusSeg").innerHTML = SEGMENTS.map(([k, l, fn]) =>
     `<button data-seg="${k}" aria-pressed="${filter.status === k}">${l}<span class="c">${MINE.includes(k) ? mine(k).length : bySource.filter(fn).length}</span></button>`).join("");
   $$("#statusSeg button").forEach(b => b.onclick = () => setFilter({ status: b.dataset.seg }));
-  const sources = [...new Set(inRegion.map(j => j.source))].sort();
+  const sources = [...new Set(jobs.map(j => j.source))].sort();
   if (!sources.includes(filter.source)) filter.source = "";
   $("#srcFilter").innerHTML = `<option value="">All sources</option>` + sources.map(s => `<option>${esc(s)}</option>`).join("");
   $("#srcFilter").value = filter.source;
@@ -838,8 +778,6 @@ function renderJobs() {
   const q = filter.q.trim().toLowerCase();
   $("#sortBy").value = filter.sort;
   const applied = filter.status === "applied", saved = filter.status === "saved";
-  if (applied) $("#regionNote").textContent = "Applications from both boards, oldest first";
-  if (saved) $("#regionNote").textContent = "Saved from both boards, closest deadline first";
   const shown = (MINE.includes(filter.status) ? mine(filter.status) : bySource.filter(segFn)).filter(j =>
     !q || [j.title, j.company, j.location, j.notes, j.salary].some(v => (v || "").toLowerCase().includes(q)));
   // Applied: oldest application first (the ones due a follow-up), undated ones last.
@@ -857,8 +795,6 @@ function renderJobs() {
   if (!shown.length) {
     const msg = !jobs.length
       ? "<b>No jobs tracked yet</b>Click “Check now” to run the first search."
-      : !inRegion.length && filter.region === "global"
-      ? "<b>No global remote jobs yet</b>Click “Check now”, or turn on Global remote jobs in Settings."
       : q ? "<b>No matches</b>Try a different search."
       : filter.status === "archive" ? "<b>Archive is empty</b>Archived jobs leave your lists but keep their status and notes. Restore them any time."
       : filter.status === "inbox" || filter.status === "new" ? "<b>You're all caught up</b>New postings will show up here after the next check."
@@ -928,9 +864,8 @@ function appliedHTML(j) {
 function jobHTML(j) {
   const clean = v => v && !["--", "NA", "N/A"].includes(v.trim()) ? v : "";
   const dl = deadlineInfo(j.deadline);
-  const global = regionOf(j) === "global";
   const meta = [
-    !global && clean(j.location) && `<span>${I.pin}${esc(j.location)}</span>`,
+    clean(j.location) && `<span>${I.pin}${esc(j.location)}</span>`,
     clean(j.salary) && `<span title="${j.salary_usd ? `About $${j.salary_usd.toLocaleString()} a year at most` : ""}">${I.money}${esc(j.salary)}</span>`,
     clean(j.experience) && `<span>${I.brief}${esc(j.experience)}</span>`,
     dl && `<span class="${dl.soon ? "soon" : ""}">${I.clock}${esc(dl.text)}</span>`,
@@ -947,9 +882,7 @@ function jobHTML(j) {
       <div class="title-row">
         <a class="title" href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a>
         ${st !== "dismissed" || archived ? `<span class="pill ${st}">${st[0].toUpperCase() + st.slice(1)}</span>` : ""}
-        ${global
-          ? `<span class="pill ${j.open_to_bd ? "open" : "restricted"}" title="Who can apply">${j.open_to_bd ? "" : "Only "}${esc(j.eligibility || "Worldwide")}</span>`
-          : j.work_mode ? `<span class="pill mode">${MODE_LABEL[j.work_mode] || esc(j.work_mode)}</span>` : ""}
+        ${j.work_mode ? `<span class="pill mode">${MODE_LABEL[j.work_mode] || esc(j.work_mode)}</span>` : ""}
         ${fitHTML(j)}
       </div>
       <div class="meta"><span style="color:var(--text);font-weight:500">${esc(j.company)}</span>${meta}</div>
@@ -1035,28 +968,12 @@ $("#jobList").addEventListener("input", e => {
 
 function setFilter(patch) {
   Object.assign(filter, patch);
-  try { localStorage.setItem("sqa.filter", JSON.stringify({ status: filter.status, source: filter.source, region: filter.region, mode: filter.mode, elig: filter.elig, sort: filter.sort })); } catch {}
+  try { localStorage.setItem("sqa.filter", JSON.stringify({ status: filter.status, source: filter.source, mode: filter.mode, sort: filter.sort })); } catch {}
   renderJobs();
 }
 $("#q").addEventListener("input", e => setFilter({ q: e.target.value }));
 $("#srcFilter").addEventListener("change", e => setFilter({ source: e.target.value }));
 $("#sortBy").addEventListener("change", e => setFilter({ sort: e.target.value }));
-$$("#regionTabs button").forEach(b => b.onclick = () => setFilter({ region: b.dataset.region, source: "" }));
-
-let globalState = {};
-const GLOBAL_NAMES = { linkedin: "LinkedIn", himalayas: "Himalayas", jobicy: "Jobicy", remoteok: "RemoteOK",
-                       workingnomads: "Working Nomads", weworkremotely: "We Work Remotely" };
-async function loadGlobalStatus() {
-  try { globalState = await api("/api/global-status"); } catch { globalState = {}; }
-  renderRegionNote();
-}
-function renderRegionNote() {
-  const s = globalState;
-  $("#regionNote").textContent = filter.region !== "global" ? ""
-    : !s.checked ? "Not searched yet"
-    : `Searched ${ago(s.checked)} · ` + Object.entries(s.sources || {}).map(([k, v]) =>
-        `${GLOBAL_NAMES[k] || k} ${v.error ? "failed" : v.open_to_bd}`).join(" · ");
-}
 
 /* ------------------------------------------------------------------ */
 /* Running checks                                                      */
@@ -1095,7 +1012,6 @@ async function pollRun(initial = false) {
   loadCompanyStatus();
   loadLinkedInStatus();
   loadJobgetherStatus();
-  loadGlobalStatus();
   if (!$("#view-schedule").hidden) loadLog();
 }
 
@@ -1284,7 +1200,7 @@ $("#jgLogin").onclick = async () => {
 /* ------------------------------------------------------------------ */
 /* Companies                                                           */
 /* ------------------------------------------------------------------ */
-const CO_TYPES = { html: "Careers page", easyjobs: "easy.jobs", lever: "Lever", greenhouse: "Greenhouse", ashby: "Ashby", bjit: "BJIT feed" };
+const CO_TYPES = { html: "Careers page", easyjobs: "easy.jobs", lever: "Lever", greenhouse: "Greenhouse", ashby: "Ashby", recruitee: "Recruitee", smartrecruiters: "SmartRecruiters", bjit: "BJIT feed" };
 let coStatus = {}, coPanel = {}, coTests = {};  // keyed by company name
 
 function detectType(url) {
@@ -1294,6 +1210,8 @@ function detectType(url) {
   if (host === "jobs.lever.co") return "lever";
   if (host === "boards.greenhouse.io" || host === "job-boards.greenhouse.io") return "greenhouse";
   if (host === "jobs.ashbyhq.com") return "ashby";
+  if (host.endsWith(".recruitee.com")) return "recruitee";
+  if (host === "jobs.smartrecruiters.com" || host === "careers.smartrecruiters.com") return "smartrecruiters";
   if (host.endsWith("bjitgroup.com")) return "bjit";
   return "html";
 }
@@ -1317,7 +1235,7 @@ function renderCompanies() {
     return `<div class="co ${on ? "" : "off"}" data-i="${i}">
       <label class="switch" title="${on ? "Pause" : "Resume"} checking"><input type="checkbox" data-co="toggle" ${on ? "checked" : ""}><span></span></label>
       <div class="co-main">
-        <div class="co-name">${esc(c.name)}<span class="pill type">${esc(CO_TYPES[c.type] || c.type)}</span>${c.location ? `<span class="pill src">Only ${esc(c.location)}</span>` : ""}${c.board === "global" ? `<span class="pill open">Global remote</span>` : ""}</div>
+        <div class="co-name">${esc(c.name)}<span class="pill type">${esc(CO_TYPES[c.type] || c.type)}</span>${c.location ? `<span class="pill src">Only ${esc(c.location)}</span>` : ""}</div>
         <a class="co-url" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url)}</a>
         <div class="co-status">${status}</div>
       </div>
@@ -1337,10 +1255,6 @@ function editPanel(c) {
     <div class="field"><label>Careers page URL</label><input type="text" data-f="url" value="${esc(c.url)}"></div>
     <div class="field"><label>Read as</label><select data-f="type">${Object.entries(CO_TYPES).map(([k, l]) => `<option value="${k}" ${k === c.type ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     <div class="field"><label>Only locations matching</label><input type="text" data-f="location" value="${esc(c.location || "")}" placeholder="e.g. Dhaka|Bangladesh"></div>
-    <div class="field"><label>Board</label><select data-f="board">
-      <option value="" ${c.board !== "global" ? "selected" : ""}>Bangladesh</option>
-      <option value="global" ${c.board === "global" ? "selected" : ""}>Global remote (only roles open to Bangladesh)</option>
-    </select></div>
     <div class="btns"><button class="btn ghost" data-co="cancel">Cancel</button><button class="btn primary" data-co="apply">Done</button></div>
   </div>`;
 }
@@ -1381,7 +1295,6 @@ $("#coList").addEventListener("click", e => {
     delete coPanel[c.name];
     Object.assign(c, { name: v("name"), url: v("url"), type: v("type") });
     if (v("location")) c.location = v("location"); else delete c.location;
-    if (v("board")) c.board = v("board"); else delete c.board;
     coChanged();
   }
 });
@@ -1486,10 +1399,8 @@ loadJobs();
 loadConfig();
 loadLinkedInStatus();
 loadJobgetherStatus();
-loadGlobalStatus();
 pollRun(true);
 const startView = location.hash.slice(1);
-if (startView === "bangladesh" || startView === "global") filter.region = startView === "global" ? "global" : "bd";
 showView(["jobs", "companies", "settings", "schedule"].includes(startView) ? startView : "jobs");
 // Pick up jobs found by the background task while the page is open.
 setInterval(() => { if (!document.hidden && !polling) loadJobs(); }, 60000);
