@@ -1,6 +1,7 @@
 """SQA job alert for Bangladesh.
 
-Polls Bdjobs, LinkedIn, skill.jobs, NextJobz, Jobgether and company careers pages for SQA / QA / testing jobs,
+Polls Bdjobs, LinkedIn, skill.jobs, NextJobz, Jobgether, company careers pages and remote job boards
+(the Global board) for SQA / QA / testing jobs,
 stores every posting it has seen in SQLite, and notifies (desktop toast /
 Telegram / email) only about postings it has not seen before.
 
@@ -14,10 +15,13 @@ Usage:
 import argparse
 import base64
 import datetime as dt
+import email.utils
+import hashlib
 import html
 import json
 import logging
 import os
+import random
 import re
 import shutil
 import smtplib
@@ -89,8 +93,9 @@ def http_get(url, params=None, headers=None, retries=3):
 
 # --------------------------------------------------------------------------- #
 # Sources. Each yields dicts: id, source, title, company, location, url,
-# posted, deadline, salary, experience, plus optionally work_mode ("remote",
-# "hybrid", "onsite").
+# posted, deadline, salary, experience, plus optionally region ("bd" or
+# "global"), work_mode ("remote", "hybrid", "onsite") and, for global remote
+# jobs, eligibility (who may apply) and open_to_bd.
 # --------------------------------------------------------------------------- #
 
 _REMOTE = re.compile(r"\b(remote|work from home|wfh|home[- ]based|fully distributed)\b", re.I)
@@ -105,6 +110,30 @@ def guess_mode(*texts, default="onsite"):
     if _REMOTE.search(text):
         return "remote"
     return default
+
+
+# Restrictions a Bangladesh resident fits: worldwide, Asia / APAC / South Asia, Bangladesh itself, or a
+# time zone window that includes Dhaka's (UTC+6).
+_OPEN_TO_BD = re.compile(r"(?i)\b(worldwide|world ?wide|anywhere|global(?:ly)?|international|any (?:country|location)"
+                         r"|bangladesh|asia|apac|asia[- ]pacific|south ?asia)\b|\b(?:utc|gmt) ?\+ ?0?6\b")
+
+
+NOT_STATED = "Not stated"  # a source that says nothing about who may apply: kept, and counted as open
+
+
+def eligibility(restriction):
+    """(label, open_to_bd) for a remote job's location restriction, e.g. "Worldwide" or "United States".
+    NOT_STATED stays as the label and counts as open, since nothing rules Bangladesh out."""
+    text = re.sub(r"\s+", " ", restriction or "").strip(" ,;")
+    if not text or re.fullmatch(r"(?i)(100% )?(remote|worldwide|anywhere( in the world)?|global|remote,? worldwide)", text):
+        return "Worldwide", 1
+    if text == NOT_STATED:
+        return NOT_STATED, 1
+    open_to_bd = int(bool(_OPEN_TO_BD.search(text)))
+    parts = [p.strip() for p in re.split(r"[,;]", text) if p.strip()]
+    if len(text) > 80 and len(parts) > 3:  # a long country list: "Albania, Andorra, Austria +40 more"
+        return _countries_label(parts), open_to_bd
+    return text[:80], open_to_bd
 
 
 BDJOBS_API = "https://api.bdjobs.com/Jobs/api/JobSearch/GetJobSearch"
@@ -168,6 +197,7 @@ def linkedin_query(keywords):
 
 
 LI_WORK_TYPE = {"remote": "2", "hybrid": "3"}  # LinkedIn's f_WT filter values
+LI_WORLDWIDE = "92000000"  # LinkedIn geoId for "Worldwide"
 
 
 def fetch_linkedin(cfg):
@@ -181,18 +211,47 @@ def fetch_linkedin(cfg):
             for job in _linkedin_search(cfg, {**where, "f_WT": wt}, max_pages=3):
                 modes.setdefault(job["id"], (mode, job))
             time.sleep(li.get("delay_seconds", 5))
-    for job in _linkedin_search(cfg, where):
-        seen.add(job["id"])
-        job["work_mode"] = modes[job["id"]][0] if job["id"] in modes else guess_mode(job["title"], job["location"])
-        yield job
+    searches = [None] + linkedin_extra_searches(li)  # None: the combined search of every keyword
+    for i, keywords in enumerate(searches):
+        if i:
+            time.sleep(li.get("delay_seconds", 5))
+        for job in _linkedin_search(cfg, where, keywords=keywords):
+            if job["id"] in seen:
+                continue
+            seen.add(job["id"])
+            job["work_mode"] = modes[job["id"]][0] if job["id"] in modes else guess_mode(job["title"], job["location"])
+            yield job
     for jid, (mode, job) in modes.items():  # labelled results the main search didn't reach
         if jid not in seen:
             yield {**job, "work_mode": mode}
 
 
-def _linkedin_search(cfg, where, max_pages=None):
+def linkedin_extra_searches(li, now=None):
+    """This run's share of linkedin.extra_searches: single-keyword searches ("SQA", "Software Tester")
+    that surface jobs the combined search ranks out of reach. extra_per_run of them per run, taking
+    turns by half-day, so with checks at 9 AM and 9 PM each one comes round every few days without
+    one run asking LinkedIn for too much."""
+    extra, n = li.get("extra_searches") or [], li.get("extra_per_run", 4)
+    if not extra or n <= 0:
+        return []
+    if n >= len(extra):
+        return list(extra)
+    now = now or dt.datetime.now()
+    start = ((now.toordinal() * 2 + now.hour // 12) * n) % len(extra)
+    return [extra[(start + i) % len(extra)] for i in range(n)]
+
+
+def fetch_linkedin_global(cfg):
+    """Remote jobs anywhere in the world; the card's location is where the employer hires from."""
+    for job in _linkedin_search(cfg, {"geoId": LI_WORLDWIDE, "f_WT": LI_WORK_TYPE["remote"]},
+                                max_pages=cfg.get("global", {}).get("linkedin_pages", 6)):
+        label, open_to_bd = eligibility("" if re.search(r"(?i)worldwide", job["location"]) else job["location"])
+        yield {**job, "region": "global", "work_mode": "remote", "eligibility": label, "open_to_bd": open_to_bd}
+
+
+def _linkedin_search(cfg, where, max_pages=None, keywords=None):
     li = cfg["linkedin"]
-    query = linkedin_query(li.get("keywords") or cfg["search_keywords"])
+    query = keywords or linkedin_query(li.get("keywords") or cfg["search_keywords"])
     seen, dupes, misses = set(), set(), 0
     for page in range(max_pages or li.get("max_pages", 10)):
         try:
@@ -235,7 +294,9 @@ def _linkedin_search(cfg, where, max_pages=None):
         misses = 0 if relevant else misses + 1
         if misses >= li.get("stop_after_empty_pages", 4):
             break
-        time.sleep(li.get("delay_seconds", 5))  # LinkedIn rate-limits the guest API
+        # LinkedIn rate-limits the guest API (about one request a minute); a randomized pause draws fewer 429s
+        delay = li.get("delay_seconds", 5)
+        time.sleep(delay + random.uniform(0, delay / 2))
 
 
 def _salary(lo, hi, currency="", period=""):
@@ -358,6 +419,315 @@ SOURCES = {"bdjobs": fetch_bdjobs, "linkedin": fetch_linkedin, "skilljobs": fetc
 
 
 # --------------------------------------------------------------------------- #
+# Global remote jobs (the "Global" board). Each source records who may apply,
+# because most "remote" jobs are remote within one country or region.
+# --------------------------------------------------------------------------- #
+
+def _global_job(source, key, title, company, url, restriction, posted="", deadline="", salary="", experience="",
+                text=""):
+    # text: the job description, used only to score fit and read the years asked (not stored)
+    label, open_to_bd = eligibility(restriction)
+    return {"id": f"{source.lower()}:{key}", "source": source, "title": _clean(title), "company": _clean(company),
+            "location": label, "url": url, "posted": posted or "", "deadline": deadline or "",
+            "salary": salary or "", "experience": experience or "", "tech": True, "text": _clean(text)[:8000],
+            "region": "global", "work_mode": "remote", "eligibility": label, "open_to_bd": open_to_bd}
+
+
+def global_title_skipped(cfg, job):
+    """True for a Global-board job whose title is above the level you want (global.skip_title, e.g.
+    Senior / Lead / Staff): abroad those ask for 5+ years. The Bangladesh board keeps them, since
+    "Senior SQA" there often means 3 years. A posting that states years within filters.max_years is
+    kept whatever its title ("Senior QA Engineer, at least 4 years")."""
+    pattern = (cfg.get("global") or {}).get("skip_title")
+    if not (pattern and job.get("region") == "global" and re.search(pattern, job["title"], re.I)):
+        return False
+    years, most = years_asked(job), cfg["filters"].get("max_years")
+    return not (years is not None and most is not None and years <= most)
+
+
+def _epoch_iso(seconds):
+    return dt.datetime.fromtimestamp(seconds, dt.timezone.utc).isoformat(timespec="seconds") if seconds else ""
+
+
+def _sha(text):
+    return hashlib.sha1(text.encode()).hexdigest()[:16]
+
+
+def _relevant_pages(cfg, opts, pages, titles_of):
+    """Wraps a ranked, paged search: yields each page's results and stops after
+    opts.stop_after_weak_pages (default 3) pages in a row where under a quarter of the titles pass
+    your filters. Broad searches ("qa", "test") are ranked by relevance, so by then they've drifted
+    into other work."""
+    weak = 0
+    for rows in pages:
+        yield rows
+        titles = titles_of(rows)
+        hits = sum(is_sqa(cfg, {"title": t, "company": "", "tech": True}) for t in titles)
+        weak = weak + 1 if hits * 4 < len(titles) else 0
+        if weak >= opts.get("stop_after_weak_pages", 3):
+            break
+
+
+def fetch_himalayas(cfg):
+    """Two passes. First `queries` with country= (Himalayas then returns only jobs a resident of that
+    country may apply to, so those count as open to Bangladesh). Then `worldwide_queries` with no
+    country, paged up to `worldwide_pages` deep until the results stop being QA roles: every remote QA
+    job, labelled with who may apply."""
+    h = cfg["global"].get("himalayas") or {}
+
+    def search(q, where, max_pages):
+        for page in range(1, max_pages + 1):
+            try:
+                data = json.loads(http_get("https://himalayas.app/jobs/api/search", {"q": q, "page": page, **where}, retries=2))
+            except Exception as exc:
+                log.warning("Himalayas %r page %d skipped: %s", q, page, exc)
+                return
+            jobs = data.get("jobs") or []
+            yield jobs
+            time.sleep(h.get("delay_seconds", 2))  # Himalayas answers 429 to quick bursts
+            if not jobs or page * data.get("limit", 20) >= data.get("totalCount", 0):
+                return
+
+    passes = []
+    if h.get("country"):
+        passes += [(q, {"country": h["country"]}, h.get("pages", 2), True)
+                   for q in h.get("queries") or ["qa engineer", "sdet", "test automation", "software tester"]]
+    passes += [(q, {}, h.get("worldwide_pages", 60), False) for q in h.get("worldwide_queries") or []]
+    seen = set()
+    for q, where, max_pages, open_here in passes:
+        for jobs in _relevant_pages(cfg, h, search(q, where, max_pages), lambda rows: [j["title"] for j in rows]):
+            for j in jobs:
+                if j["guid"] in seen:
+                    continue
+                seen.add(j["guid"])
+                job = _global_job(
+                    "Himalayas", _sha(j["guid"]), j["title"], j.get("companyName"),
+                    j.get("applicationLink") or j["guid"], ", ".join(j.get("locationRestrictions") or []),
+                    _epoch_iso(j.get("pubDate")), _epoch_iso(j.get("expiryDate"))[:10],
+                    _salary(j.get("minSalary"), j.get("maxSalary"), j.get("currency"), j.get("salaryPeriod")),
+                    ", ".join(j.get("seniority") or []), j.get("description") or j.get("excerpt"))
+                # Himalayas' country filter says a Bangladesh resident may apply, but it also returns jobs
+                # whose own country list leaves Bangladesh out ("United States"); the list wins then.
+                if open_here and not j.get("locationRestrictions"):
+                    job["open_to_bd"] = 1
+                yield job
+
+
+def fetch_jobicy(cfg):
+    jc = cfg["global"].get("jobicy") or {}
+    # Each tag is searched everywhere, plus the latest jobs in each region of `geos` (e.g. "apac").
+    searches = [{"tag": t} for t in jc.get("tags") or ["qa engineer", "test automation"]]
+    searches += [{"geo": g} for g in jc.get("geos") or []]
+    for params in searches:
+        try:
+            data = json.loads(http_get("https://jobicy.com/api/v2/remote-jobs", {"count": 100, **params}, retries=2))
+        except Exception as exc:
+            log.warning("Jobicy %r skipped: %s", params, exc)
+            continue
+        for j in data.get("jobs") or []:
+            yield _global_job("Jobicy", j["id"], html.unescape(j["jobTitle"]), j.get("companyName"), j["url"],
+                              j.get("jobGeo"), (j.get("pubDate") or "").replace(" ", "T"),
+                              salary=_salary(j.get("annualSalaryMin"), j.get("annualSalaryMax"), j.get("salaryCurrency"), "year"),
+                              experience=j.get("jobLevel"), text=j.get("jobDescription") or j.get("jobExcerpt"))
+        time.sleep(1)
+
+
+def fetch_workingnomads(cfg):
+    for j in json.loads(http_get("https://www.workingnomads.com/api/exposed_jobs/", retries=2)):
+        yield _global_job("WorkingNomads", _sha(j["url"]), j["title"],
+                          j.get("company_name"), j["url"], j.get("location"), j.get("pub_date"),
+                          text=f"{j.get('tags') or ''} {j.get('description') or ''}")
+
+
+def fetch_weworkremotely(cfg):
+    body = http_get("https://weworkremotely.com/remote-jobs.rss", retries=2)
+    for item in re.findall(r"<item>(.*?)</item>", body, re.S):
+        field = lambda tag: html.unescape(_li_field(rf"<{tag}>(.*?)</{tag}>", item))
+        company, _, title = field("title").partition(": ")
+        url = field("link") or field("guid")
+        if not title or not url:
+            continue
+        posted = field("pubDate")
+        try:
+            posted = email.utils.parsedate_to_datetime(posted).isoformat(timespec="seconds")
+        except (TypeError, ValueError):
+            pass
+        yield _global_job("WeWorkRemotely", _sha(url), title, company, url,
+                          field("region") or field("country"), posted, text=field("description"))
+
+
+def fetch_remoteok(cfg):
+    # One request for the latest postings; RemoteOK asks API users to link back to it, which the job URL does.
+    rows = json.loads(http_get("https://remoteok.com/api", retries=2))
+    for j in rows:
+        if isinstance(j, dict) and j.get("position"):
+            yield _global_job("RemoteOK", j["id"], j["position"], j.get("company"), j.get("url") or f"https://remoteok.com/l/{j['id']}",
+                              j.get("location"), j.get("date"), salary=_salary(j.get("salary_min"), j.get("salary_max"), "USD", "year"),
+                              text=f"{' '.join(j.get('tags') or [])} {j.get('description') or ''}")
+
+
+def fetch_remotive(cfg):
+    # Remotive's public API returns only its latest few postings (whatever the search), so one request.
+    data = json.loads(http_get("https://remotive.com/api/remote-jobs", retries=2))
+    for j in data.get("jobs") or []:
+        yield _global_job("Remotive", j["id"], j["title"], j.get("company_name"), j["url"],
+                          j.get("candidate_required_location"), j.get("publication_date"), salary=j.get("salary") or "",
+                          text=f"{' '.join(j.get('tags') or [])} {j.get('description') or ''}")
+
+
+WORKABLE_API = "https://jobs.workable.com/api/v1/jobs"
+
+
+def fetch_workable(cfg):
+    """Workable's job search, limited to jobs open in Bangladesh (global.workable.country). A remote
+    job is listed once per country it hires in, so this returns exactly the remote roles a Bangladesh
+    resident may take; those go on the Global board, hybrid and on-site ones on the Bangladesh board."""
+    w = cfg["global"].get("workable") or {}
+    country = w.get("country", "Bangladesh")
+    seen = set()
+    for q in w.get("queries") or ["qa", "tester", "software testing", "test automation", "quality assurance"]:
+        token = None
+        for _ in range(w.get("pages", 2)):
+            try:
+                data = json.loads(http_get(WORKABLE_API, {"query": q, "location": country,
+                                                          **({"pageToken": token} if token else {})},
+                                           headers={"Accept": "application/json"}, retries=2))
+            except Exception as exc:
+                log.warning("Workable %r skipped: %s", q, exc)
+                break
+            for j in data.get("jobs") or []:
+                company = (j.get("company") or {}).get("title") or ""
+                key = (_co_key(company), _title_key(j["title"]))  # one copy per city it's listed in
+                if key in seen:
+                    continue
+                seen.add(key)
+                text = " ".join(j.get(k) or "" for k in ("description", "requirementsSection"))
+                if j.get("workplace") == "remote":
+                    yield _global_job("Workable", j["id"], j["title"], company, j["url"], country,
+                                      (j.get("created") or "")[:19], experience=j.get("employmentType") or "",
+                                      text=text)
+                else:
+                    loc = j.get("location") or {}
+                    yield {"id": f"workable:{j['id']}", "source": "Workable", "title": _clean(j["title"]),
+                           "company": _clean(company), "url": j["url"], "posted": (j.get("created") or "")[:19],
+                           "location": ", ".join(x for x in (loc.get("city"), loc.get("countryName")) if x),
+                           "deadline": "", "salary": "", "experience": "", "text": _clean(text)[:8000],
+                           "work_mode": "hybrid" if j.get("workplace") == "hybrid" else "onsite"}
+            token = data.get("nextPageToken")
+            time.sleep(1)
+            if not token:
+                break
+    yield from _workable_worldwide(cfg, w, seen)
+
+
+def _countries_label(countries):
+    """"Spain, France, Poland +3 more" for a remote job listed once per country it hires in."""
+    names = list(dict.fromkeys(c for c in countries if c))
+    return ", ".join(names[:3]) + (f" +{len(names) - 3} more" if len(names) > 3 else "")
+
+
+def _workable_worldwide(cfg, w, seen):
+    """Remote Workable jobs anywhere (global.workable.worldwide_queries), skipping the ones the
+    Bangladesh search already returned (`seen`). Workable lists a remote job once per country it hires
+    in, so the copies are gathered into one job whose eligibility names those countries."""
+    found = {}  # (company key, title key) -> [job, countries]
+    for q in w.get("worldwide_queries") or []:
+        def pages(q=q):
+            token = None
+            for _ in range(w.get("worldwide_pages", 15)):
+                try:
+                    data = json.loads(http_get(WORKABLE_API, {"query": q, "workplace": "remote",
+                                                              **({"pageToken": token} if token else {})},
+                                               headers={"Accept": "application/json"}, retries=2))
+                except Exception as exc:
+                    log.warning("Workable worldwide %r skipped: %s", q, exc)
+                    return
+                yield data.get("jobs") or []
+                token = data.get("nextPageToken")
+                time.sleep(1)
+                if not token:
+                    return
+        for jobs in _relevant_pages(cfg, w, pages(), lambda rows: [j["title"] for j in rows]):
+            for j in jobs:
+                if j.get("workplace") != "remote":
+                    continue
+                company = (j.get("company") or {}).get("title") or ""
+                key = (_co_key(company), _title_key(j["title"]))
+                if key in seen:
+                    continue
+                entry = found.setdefault(key, [j, []])
+                entry[1].append((j.get("location") or {}).get("countryName") or "")
+    for j, countries in found.values():
+        company = (j.get("company") or {}).get("title") or ""
+        text = " ".join(j.get(k) or "" for k in ("description", "requirementsSection"))
+        yield _global_job("Workable", j["id"], j["title"], company, j["url"], _countries_label(countries) or NOT_STATED,
+                          (j.get("created") or "")[:19], experience=j.get("employmentType") or "", text=text)
+
+
+REMOTEFIRSTJOBS_API = "https://remotefirstjobs.com/api/search-jobs"
+
+
+def fetch_remotefirstjobs(cfg):
+    """Remote First Jobs' free public API (https://remotefirstjobs.com/remote-jobs-api; its robots.txt
+    keeps crawlers off /api/, but that page invites API use): every job in its QA category
+    (global.remotefirstjobs.categories), 100 a page, 5 pages at most. Its terms ask users to link to
+    the job on Remote First Jobs, which the job's link does. A job listing no locations is labelled
+    "Not stated"."""
+    r = cfg["global"].get("remotefirstjobs") or {}
+    for category in r.get("categories") or ["qa"]:
+        for page in range(r.get("pages", 5)):
+            try:
+                data = json.loads(http_get(REMOTEFIRSTJOBS_API, {"category": category, "page": page},
+                                           headers={"Accept": "application/json"}, retries=2))
+            except Exception as exc:
+                log.warning("Remote First Jobs %r page %d skipped: %s", category, page, exc)
+                break
+            jobs = data.get("jobs") or []
+            for j in jobs:
+                where = ", ".join(re.sub(r"^In\s+", "", x) for x in j.get("locations") or [])
+                yield _global_job("RemoteFirstJobs", j["id"], j["title"], j.get("company_name"), j["url"],
+                                  where or NOT_STATED, j.get("published_at"),
+                                  salary=_salary(j.get("salary_min"), j.get("salary_max"), "USD", "year"),
+                                  experience=j.get("seniority") or "", text=j.get("description"))
+            if len(jobs) < 100:
+                break
+            time.sleep(1)
+
+
+# LinkedIn last: its rate-limit back-offs can take minutes, so the fast feeds finish first.
+GLOBAL_SOURCES = {"himalayas": fetch_himalayas, "jobicy": fetch_jobicy, "remoteok": fetch_remoteok,
+                  "workingnomads": fetch_workingnomads, "weworkremotely": fetch_weworkremotely,
+                  "remotive": fetch_remotive, "workable": fetch_workable, "remotefirstjobs": fetch_remotefirstjobs,
+                  "linkedin": fetch_linkedin_global}
+
+
+def fetch_global(cfg, con, force=False):
+    """Global remote jobs, at most every global.check_every_hours. Returns (jobs, first_time)."""
+    g = cfg.get("global") or {}
+    prev = meta_get(con, "global", {})
+    due_before = dt.datetime.now() - dt.timedelta(hours=g.get("check_every_hours", 6))
+    if not force and prev.get("checked") and dt.datetime.fromisoformat(prev["checked"]) > due_before:
+        return [], False
+    state = {"checked": dt.datetime.now().isoformat(timespec="seconds"), "sources": {}}
+    found = []
+    for name, fetch in GLOBAL_SOURCES.items():
+        if not (g.get(name) or {}).get("enabled", True):
+            continue
+        try:
+            jobs = [j for j in fetch(cfg) if is_sqa(cfg, j)]
+            remote = [j for j in jobs if j.get("region") == "global"]
+            open_jobs = [j for j in remote if j["open_to_bd"]]
+            found.extend(j for j in jobs if j.get("region") != "global" or j["open_to_bd"])
+            state["sources"][name] = {"found": len(remote), "open_to_bd": len(open_jobs)}
+            log.info("global %s: %d matching jobs (%d open to Bangladesh)", name, len(jobs), len(open_jobs))
+        except Exception as exc:
+            state["sources"][name] = {"error": str(exc)[:200]}
+            log.exception("Global source %s failed", name)
+    meta_set(con, "global", state)
+    return found, not prev
+
+
+# --------------------------------------------------------------------------- #
 # Company careers pages. Each entry in config companies.list has a name, url
 # and type: a hosted hiring system with a public JSON feed (easyjobs, lever,
 # greenhouse, ashby, recruitee, smartrecruiters, bjit) or "html" for a plain careers page.
@@ -369,6 +739,19 @@ def _company_job(c, key, title, url, location="", posted="", deadline="", mode=N
             "company": c["name"], "location": location or "", "url": url, "posted": posted or "",
             "deadline": deadline or "", "salary": "", "experience": "", "tech": True, "text": _clean(text)[:8000],
             "work_mode": mode if mode in ("remote", "hybrid", "onsite") else guess_mode(title, location)}
+
+
+def global_company_jobs(cfg, c, jobs):
+    """For a company on the Global board (board: "global"): label who may apply from each posting's
+    location, and keep only roles open to Bangladesh."""
+    if c.get("board") != "global":
+        return jobs
+    out = []
+    for j in jobs:
+        label, open_to_bd = eligibility(j["location"])
+        if open_to_bd:
+            out.append({**j, "region": "global", "work_mode": "remote", "eligibility": label, "open_to_bd": open_to_bd})
+    return out
 
 
 def _clean(text):
@@ -589,7 +972,7 @@ def fetch_companies(cfg, con, force=False):
         except Exception as exc:
             error = str(exc)[:300]
             log.warning("Company %s failed: %s", c["name"], error)
-        matched = [j for j in jobs if is_sqa(cfg, j)]
+        matched = global_company_jobs(cfg, c, [j for j in jobs if is_sqa(cfg, j)])
         found.extend(matched)
         con.execute("INSERT OR REPLACE INTO company_status VALUES (?,?,?,?,?)",
                     (c["name"], dt.datetime.now().isoformat(timespec="seconds"), len(jobs), len(matched), error))
@@ -620,8 +1003,7 @@ def db_connect():
         con.execute("ALTER TABLE jobs ADD COLUMN notes TEXT NOT NULL DEFAULT ''")
     if "archived_at" not in cols:  # set = moved to the Archive; status and notes are kept
         con.execute("ALTER TABLE jobs ADD COLUMN archived_at TEXT NOT NULL DEFAULT ''")
-    # Work arrangement and fit, plus region / eligibility / open_to_bd, left over from the removed
-    # Global remote board (every job is "bd" now; see drop_global_board).
+    # Board ("bd" = Bangladesh, "global" = remote anywhere), work arrangement, who may apply, and fit.
     for col, decl in (("region", "TEXT NOT NULL DEFAULT 'bd'"), ("work_mode", "TEXT NOT NULL DEFAULT ''"),
                       ("eligibility", "TEXT NOT NULL DEFAULT ''"), ("open_to_bd", "INTEGER NOT NULL DEFAULT 1"),
                       ("fit", "INTEGER NOT NULL DEFAULT 0"), ("fit_terms", "TEXT NOT NULL DEFAULT ''"),
@@ -640,21 +1022,7 @@ def db_connect():
             name TEXT PRIMARY KEY, checked TEXT, found INTEGER, matched INTEGER, error TEXT
         )""")
     con.execute("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT)")
-    drop_global_board(con)
     return con
-
-
-def drop_global_board(con):
-    """One-time cleanup after the Global remote board was removed: its jobs you saved, applied to or
-    wrote notes on move to the main list; the rest are deleted."""
-    if not con.execute("SELECT 1 FROM jobs WHERE region='global' LIMIT 1").fetchone():
-        return
-    con.execute("UPDATE jobs SET region='bd' WHERE region='global' AND (status IN ('saved','applied')"
-                " OR notes<>'' OR saved_at<>'' OR applied_at<>'')")
-    gone = con.execute("DELETE FROM jobs WHERE region='global'").rowcount
-    con.execute("DELETE FROM meta WHERE key='global'")
-    con.commit()
-    log.info("Global board removed: deleted %d of its jobs, kept the ones you saved, applied to or noted", gone)
 
 
 def meta_get(con, key, default=None):
@@ -741,15 +1109,15 @@ _USD_RATE = {"USD": 1, "EUR": 1.08, "GBP": 1.27, "CHF": 1.12, "CAD": 0.73, "AUD"
 _PER_YEAR = {"hour": 2080, "day": 260, "week": 52, "month": 12, "year": 1, "annual": 1}
 
 
-def salary_usd(salary):
+def salary_usd(salary, region="bd"):
     """The top of a salary range as USD per year (approximate), or None when it gives no amount or an
     unknown currency. Taka amounts with no period are monthly, as Bdjobs lists them; other currencies
-    with no period are yearly. A bare number counts as taka."""
+    with no period are yearly. A bare number counts as taka on the Bangladesh board."""
     rng = _salary_range(salary)
     if not rng or not rng[1]:
         return None
     s = salary.lower()
-    if re.search(r"\btk\b|৳|\bbdt\b|taka", s) or not re.search(r"[a-z$€£]{1,3}\s*\d", s):
+    if re.search(r"\btk\b|৳|\bbdt\b|taka", s) or (region == "bd" and not re.search(r"[a-z$€£]{1,3}\s*\d", s)):
         currency = "BDT"
     elif "$" in s:
         currency = "USD"
@@ -864,6 +1232,8 @@ def save_jobs(con, jobs, reposters=()):
         if exists:  # refresh the labels and fit too, so jobs saved before they existed get them
             con.execute("UPDATE jobs SET last_seen=:now, work_mode=COALESCE(NULLIF(:work_mode,''), work_mode),"
                         " eligibility=COALESCE(NULLIF(:eligibility,''), eligibility),"
+                        " open_to_bd=CASE WHEN :eligibility='' THEN open_to_bd ELSE :open_to_bd END,"
+                        " experience=COALESCE(NULLIF(:experience,''), experience),"
                         " fit=COALESCE(:fit, fit), fit_terms=COALESCE(:fit_terms, fit_terms) WHERE id=:id",
                         {**j, "now": now})
         else:
@@ -1004,10 +1374,20 @@ def is_sqa(cfg, job):
         return False
     if f.get("skip_level") and re.search(f["skip_level"], title, re.I):  # levels you don't want, e.g. junior, manager
         return False
-    if re.search(f["strong_title"], title, re.I):
-        return True
-    if not re.search(f["weak_title"], title, re.I) or re.search(f["exclude"], company, re.I):
+    strong = re.search(f["strong_title"], title, re.I)
+    if not strong and (not re.search(f["weak_title"], title, re.I) or re.search(f["exclude"], company, re.I)):
         return False
+    if job.get("region") == "global" and job.get("text") and f.get("software_text"):
+        # Remote boards carry every industry ("Pharmacy QA Specialist", "QA Analyst" for medical billing),
+        # so there a title needs software-testing words in its description, unless the title itself
+        # is unmistakable (SDET, QA Engineer, Software Tester, Playwright…).
+        if f.get("software_title") and re.search(f["software_title"], title, re.I):
+            return True
+        if strong and f.get("software_company") and re.search(f["software_company"], company, re.I):
+            return True
+        return bool(re.search(f["software_text"], job["text"], re.I))
+    if strong:
+        return True
     return (job.get("tech")  # posted on a software company's own careers page
             or job.get("category") in cfg["bdjobs"]["it_category_ids"]
             or bool(re.search(f["tech_company"], company, re.I)))
@@ -1047,16 +1427,66 @@ def experience_ok(cfg, job):
     return not (levels and levels <= _SENIOR_LEVELS)
 
 
+def note_years_asked(job):
+    """When only the description states the years asked, add them to the experience field
+    ("Senior" -> "Senior · 3+ years"). The description isn't stored, so without this the stored job
+    would later be judged by its "Senior" tag alone and archived, although it asks for 3 years."""
+    if _years(job.get("experience")) is None:
+        years = years_asked(job)
+        if years is not None:
+            job["experience"] = " · ".join(x for x in (job.get("experience"), f"{years}+ years") if x)
+    return job
+
+
+_JUNIOR = re.compile(r"\b(intern|internship|junior|jr|entry[ _-]?level|entry|fresher|freshers|graduate|trainee|beginner"
+                     r"|apprentice|associate|i|any|no experience)\b", re.I)
+_MID = re.compile(r"\b(mid|mid-level|middle|intermediate|ii|pleno)\b", re.I)
+_SENIOR = re.compile(r"\b(senior|sr|lead|principal|staff|iii|s[eê]nior)\b", re.I)
+
+
+def experience_band(job):
+    """("junior" | "mid" | "experienced" | "", years) for the board's experience filter and sort, from the
+    years stated (0–1 junior, 2–3 mid, 4+ experienced) or else the level or title ("Junior QA", "Mid-level",
+    "Senior"). years is the figure stated, or None."""
+    years = _years(job.get("experience"))
+    if years is not None:
+        return ("junior" if years <= 1 else "mid" if years <= 3 else "experienced"), years
+    if _SENIOR.search(job.get("title") or ""):  # "TEST LEAD" tagged "Entry-level" by its source
+        return "experienced", None
+    words = f"{job.get('experience') or ''} {job.get('title') or ''}"
+    for band, pattern in (("junior", _JUNIOR), ("mid", _MID), ("experienced", _SENIOR)):
+        if pattern.search(words):
+            return band, None
+    return "", None
+
+
 def archive_over_experience(cfg, con):
     """Archive tracked jobs you haven't touched (new, no notes) that ask for more than
-    filters.max_years, judged by their stored experience field. Returns how many."""
+    filters.max_years, judged by their stored experience field (see note_years_asked), or that are
+    Global jobs with a title global.skip_title drops. Returns how many."""
     now = dt.datetime.now().isoformat(timespec="seconds")
-    rows = con.execute("SELECT id, title, experience FROM jobs WHERE archived_at='' AND status='new'"
+    rows = con.execute("SELECT id, title, experience, region FROM jobs WHERE archived_at='' AND status='new'"
                        " AND notes='' AND saved_at='' AND applied_at=''").fetchall()
-    ids = [r["id"] for r in rows if not experience_ok(cfg, {"title": r["title"], "experience": r["experience"]})]
+    ids = [r["id"] for r in rows if not experience_ok(cfg, dict(r)) or global_title_skipped(cfg, dict(r))]
     con.executemany("UPDATE jobs SET archived_at=? WHERE id=?", [(now, i) for i in ids])
     con.commit()
     return len(ids)
+
+
+def archive_unlisted_himalayas(cfg, con):
+    """Archive tracked Himalayas jobs you haven't touched (new, no notes) that its searches haven't
+    returned for himalayas.archive_after_days: Himalayas takes postings down early, and their page
+    then redirects to himalayas.app/jobs. Only after a search that worked. Returns how many."""
+    days = ((cfg.get("global") or {}).get("himalayas") or {}).get("archive_after_days", 7)
+    ran = meta_get(con, "global", {})
+    if not days or "found" not in ran.get("sources", {}).get("himalayas", {}):
+        return 0
+    cutoff = (dt.datetime.fromisoformat(ran["checked"]) - dt.timedelta(days=days)).isoformat(timespec="seconds")
+    now = dt.datetime.now().isoformat(timespec="seconds")
+    cur = con.execute("UPDATE jobs SET archived_at=? WHERE source='Himalayas' AND archived_at='' AND status='new'"
+                      " AND notes='' AND saved_at='' AND applied_at='' AND last_seen<?", (now, cutoff))
+    con.commit()
+    return cur.rowcount
 
 
 def fit_score(cfg, job):
@@ -1075,45 +1505,72 @@ def run_check(cfg, force_companies=False):
     con = db_connect()
     first_run = con.execute("SELECT COUNT(*) FROM jobs").fetchone()[0] == 0
 
-    found = []
+    reposters = (cfg.get("dedupe") or {}).get("reposters", [])
+    found, new = [], []
+
+    def store(jobs):
+        """Filter and save one stage's jobs straight away, so a check that is stopped part-way (the
+        scheduled task's time limit, a crash) keeps what the earlier stages found."""
+        senior = [j for j in jobs if global_title_skipped(cfg, j)]
+        if senior:
+            log.info("skipped %d global remote jobs with a senior title", len(senior))
+        jobs = [j for j in jobs if not global_title_skipped(cfg, j)]
+        over = [j for j in jobs if not experience_ok(cfg, j)]
+        if over:
+            log.info("skipped %d jobs asking for more than %s years", len(over), cfg["filters"]["max_years"])
+        jobs = [note_years_asked(j) for j in jobs if experience_ok(cfg, j)]
+        for j in jobs:
+            j["fit"], j["fit_terms"] = fit_score(cfg, j)
+        found.extend(jobs)
+        new.extend(save_jobs(con, jobs, reposters))
+
     for name, fetch in SOURCES.items():
         if not cfg["sources"].get(name):
             continue
         try:
             jobs = [j for j in fetch(cfg) if is_sqa(cfg, j)]
             log.info("%s: %d matching jobs", name, len(jobs))
-            found.extend(jobs)
+            store(jobs)
         except Exception:
             log.exception("Source %s failed", name)
     if cfg["sources"].get("companies"):
-        found.extend(fetch_companies(cfg, con, force_companies))
+        store(fetch_companies(cfg, con, force_companies))
     if cfg["sources"].get("linkedin_posts"):
-        found.extend(fetch_linkedin_posts(cfg, con, force_companies))
+        store(fetch_linkedin_posts(cfg, con, force_companies))
     if cfg["sources"].get("jobgether"):
-        found.extend(fetch_jobgether(cfg, con, force_companies))
+        store(fetch_jobgether(cfg, con, force_companies))
+    first_global = False
+    if cfg["sources"].get("global"):
+        global_jobs, first_global = fetch_global(cfg, con, force_companies)
+        store(global_jobs)
 
-    over = [j for j in found if not experience_ok(cfg, j)]
-    if over:
-        log.info("skipped %d jobs asking for more than %s years", len(over), cfg["filters"]["max_years"])
-    found = [j for j in found if experience_ok(cfg, j)]
-    for j in found:
-        j["fit"], j["fit_terms"] = fit_score(cfg, j)
-    reposters = (cfg.get("dedupe") or {}).get("reposters", [])
-    new = save_jobs(con, found, reposters)
     merged = merge_duplicates(con, reposters)
     if merged:
         log.info("removed %d duplicate jobs", merged)
     archived = archive_over_experience(cfg, con)
     if archived:
         log.info("archived %d tracked jobs asking for more than %s years", archived, cfg["filters"]["max_years"])
+    unlisted = archive_unlisted_himalayas(cfg, con)
+    if unlisted:
+        log.info("archived %d Himalayas jobs no longer listed", unlisted)
     write_report(con, {j["id"] for j in new})
     log.info("%d new jobs", len(new))
 
-    if new:
+    # The first global search fills the board quietly with one summary alert.
+    bd_new = [j for j in new if j.get("region", "bd") != "global"]
+    gl_new = [j for j in new if j.get("region") == "global"]
+    if first_global:
+        if gl_new:
+            notify(cfg, gl_new[:3], f"Global remote board ready: {len(gl_new)} SQA jobs open to Bangladesh")
+        gl_new = []
+    alert = bd_new + gl_new
+    if alert:
         if first_run:
-            notify(cfg, new, f"SQA job alert is running — tracking {len(new)} current jobs")
+            notify(cfg, alert, f"SQA job alert is running — tracking {len(alert)} current jobs")
         else:
-            notify(cfg, new, f"{len(new)} new SQA job{'s' if len(new) > 1 else ''}")
+            parts = [f"{len(bd_new)} Bangladesh" if bd_new else "", f"{len(gl_new)} global remote" if gl_new else ""]
+            notify(cfg, alert, f"{len(alert)} new SQA job{'s' if len(alert) > 1 else ''} "
+                               f"({', '.join(p for p in parts if p)})")
     for j in new:
         print(f"[NEW] {_job_line(j)}\n      {j['url']}")
     print(f"{len(found)} matching jobs found, {len(new)} new. Report: {REPORT_PATH}")
@@ -1164,7 +1621,7 @@ def fetch_jobgether(cfg, con, force=False):
         import jobgether
         return jobgether.search_matches(cfg, is_sqa, log.info)
     return _session_source(cfg, con, force, "jobgether", "Jobgether matches", search,
-                           "Sources → Jobgether matches", "https://jobgether.com/talent/matches")
+                           "Global remote jobs → Jobgether", "https://jobgether.com/talent/matches")
 
 
 def list_jobs():

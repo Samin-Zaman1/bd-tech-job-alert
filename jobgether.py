@@ -234,8 +234,12 @@ def parse_offer(oid, page_html):
 
 
 def to_job(o, url):
-    """A job record for an offer open in Bangladesh (remote, hybrid or on-site); None for the rest."""
+    """A job record: remote offers go on the Global board (labelled with who may apply); hybrid and
+    on-site offers only on the Bangladesh board, when they're in Bangladesh. None otherwise."""
     import sqa_jobs
+    if o["work_mode"] == "remote":
+        return sqa_jobs._global_job("Jobgether", o["id"], o["title"], o["company"], url, o["restriction"],
+                                    o["posted"], o["deadline"], o["salary"], text=o["text"])
     if not re.search(r"(?i)bangladesh|dhaka", o["restriction"]):
         return None
     return {"id": f"jobgether:{o['id']}", "source": "Jobgether", "title": sqa_jobs._clean(o["title"]),
@@ -245,8 +249,8 @@ def to_job(o, url):
 
 
 def search_matches(cfg, is_sqa, log=print):
-    """Job records for the QA offers among your matches that are open in Bangladesh.
-    Raises LoginRequired if the session has expired."""
+    """Job records for the QA offers among your matches. Global jobs not open to Bangladesh are
+    dropped. Raises LoginRequired if the session has expired."""
     import sqa_jobs
     opts = cfg.get("jobgether") or {}
     links = match_links(cfg, log)
@@ -267,7 +271,7 @@ def search_matches(cfg, is_sqa, log=print):
         if not offer:
             continue
         job = to_job(offer, url)
-        if job and is_sqa(cfg, job):
+        if job and is_sqa(cfg, job) and job.get("open_to_bd", 1):
             found.append(job)
     log(f"Jobgether: {len(wanted)} QA-looking offers read, {len(found)} kept")
     return found

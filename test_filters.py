@@ -136,6 +136,41 @@ class NewSources(unittest.TestCase):
         self.assertEqual(sqa_jobs._next_value(sqa_jobs._next_payload(body), "initialJobs"), jobs)
 
 
+class ExperienceBand(unittest.TestCase):
+    def test_bands(self):
+        cases = [({"experience": "Mid-level · 1+ years", "title": "QA Engineer"}, ("junior", 1)),
+                 ({"experience": "At least 3 years", "title": "SQA Engineer"}, ("mid", 3)),
+                 ({"experience": "Senior · 4+ years", "title": "QA Engineer"}, ("experienced", 4)),
+                 ({"experience": "", "title": "SQA Intern"}, ("junior", None)),
+                 ({"experience": "Any", "title": "QA Tester"}, ("junior", None)),
+                 ({"experience": "Mid-level, Entry-level", "title": "QA"}, ("junior", None)),
+                 ({"experience": "middle", "title": "QA Engineer"}, ("mid", None)),
+                 ({"experience": "", "title": "Senior QA Engineer"}, ("experienced", None)),
+                 ({"experience": "Entry-level", "title": "TEST LEAD - 2025-GRU"}, ("experienced", None)),
+                 ({"experience": "Full-time", "title": "QA Automation Engineer"}, ("", None))]
+        for job, want in cases:
+            with self.subTest(job=job):
+                self.assertEqual(sqa_jobs.experience_band(job), want)
+
+
+class LinkedInRotation(unittest.TestCase):
+    """linkedin.extra_searches take turns, extra_per_run per half-day, so each comes round every few days."""
+
+    def test_every_search_comes_round(self):
+        import datetime as dt
+        li = {"extra_searches": [f"k{i}" for i in range(15)], "extra_per_run": 4}
+        seen, start = set(), dt.datetime(2026, 11, 29, 9)
+        for run in range(4):  # 9 AM and 9 PM for two days
+            batch = sqa_jobs.linkedin_extra_searches(li, start + dt.timedelta(hours=12 * run))
+            self.assertEqual(len(batch), 4)
+            seen.update(batch)
+        self.assertEqual(seen, set(li["extra_searches"]))
+
+    def test_small_lists(self):
+        self.assertEqual(sqa_jobs.linkedin_extra_searches({"extra_searches": ["SQA"], "extra_per_run": 4}), ["SQA"])
+        self.assertEqual(sqa_jobs.linkedin_extra_searches({}), [])
+
+
 class Experience(unittest.TestCase):
     """filters.max_years (3): entry-level up to 3 years is kept, more is dropped, unstated is kept."""
     cfg = {"filters": {"max_years": 3}}
@@ -190,6 +225,111 @@ class Salary(unittest.TestCase):
         for salary in ("", "--", "Negotiable", "XYZ 5,000 / monthly"):
             with self.subTest(salary=salary):
                 self.assertIsNone(sqa_jobs.salary_usd(salary))
+
+    def test_bare_number_on_global_board(self):
+        """A bare number is taka a month only on the Bangladesh board; on the Global board it has no currency."""
+        self.assertIsNone(sqa_jobs.salary_usd("35000", "global"))
+        self.assertEqual(sqa_jobs.salary_usd("USD 40,000–85,000 / annual", "global"), 85000)
+
+
+class GlobalBoard(unittest.TestCase):
+    """Who may apply to a remote job, and the level filter that applies only to the Global board."""
+    cfg = sqa_jobs.load_config()
+
+    def test_open_to_bangladesh(self):
+        for restriction in ("", "Worldwide", "Anywhere in the world", "APAC", "Asia", "South Asia", "Asia-Pacific",
+                            "Bangladesh, India, Pakistan", "International", "UTC+6", "GMT +06:00 to GMT +10:00",
+                            "Remote - Global"):
+            with self.subTest(restriction=restriction):
+                self.assertEqual(sqa_jobs.eligibility(restriction)[1], 1)
+
+    def test_restricted(self):
+        for restriction in ("United States", "USA, Canada", "EMEA", "Europe", "LATAM", "UTC+1", "GMT+5:30",
+                            "Germany (m/f/d)"):
+            with self.subTest(restriction=restriction):
+                label, open_to_bd = sqa_jobs.eligibility(restriction)
+                self.assertEqual((label, open_to_bd), (restriction, 0))
+
+    def test_not_stated(self):
+        """A source that doesn't say who may apply: kept, labelled as such, and counted as open."""
+        self.assertEqual(sqa_jobs.eligibility(sqa_jobs.NOT_STATED), ("Not stated", 1))
+
+    def test_countries_label(self):
+        self.assertEqual(sqa_jobs._countries_label(["Spain", "France", "Spain", ""]), "Spain, France")
+        self.assertEqual(sqa_jobs._countries_label(["Spain", "France", "Poland", "Germany", "Italy"]),
+                         "Spain, France, Poland +2 more")
+        self.assertEqual(sqa_jobs.eligibility(sqa_jobs._countries_label(["Serbia", "Poland"])), ("Serbia, Poland", 0))
+        # a long list is shortened rather than cut off, and Bangladesh late in it still counts
+        many = ", ".join(["Afghanistan", "Albania", "Algeria"] + [f"Country {i}" for i in range(20)] + ["Bangladesh"])
+        self.assertEqual(sqa_jobs.eligibility(many), ("Afghanistan, Albania, Algeria +21 more", 1))
+
+    def test_vague_titles_need_software_words_on_global(self):
+        """Remote boards carry every industry, so a weak title there needs a software-testing description."""
+        kept = [("QA Specialist", "Write test cases and log bugs in Jira for our web app."),
+                ("Quality Assurance Analyst", "Run regression tests before each release.")]
+        dropped = [("Pharmacy QA Specialist", "Review prescriptions for accuracy."),
+                   ("Quality Assurance & Administrative Coordinator", "Review call notes and schedule visits."),
+                   ("Physician Advisory Services QA Specialist", "Audit physician reviews."),
+                   ("Penetration Tester", "Find vulnerabilities in web apps and APIs."),
+                   ("Testing Psychologist - Contract", "Administer assessments."),
+                   ("Quality Assurance Analyst RCM", "Audit claims in our billing software before each release."),
+                   ("Quality Engineer", "Reduce manufacturing defects on the assembly line using agile methods.")]
+        for title, text in kept:
+            with self.subTest(title=title):
+                self.assertTrue(sqa_jobs.is_sqa(self.cfg, {"title": title, "company": "Acme", "tech": True,
+                                                           "region": "global", "text": text}))
+        for title, text in dropped:
+            with self.subTest(title=title):
+                self.assertFalse(sqa_jobs.is_sqa(self.cfg, {"title": title, "company": "Acme", "tech": True,
+                                                            "region": "global", "text": text}))
+        # a software company's name, or a Portuguese/Spanish testing title, is enough on its own
+        for title, company in (("Quality Assurance Analyst", "Hooli Software"), ("Test Analyst", "Axiom Technologies"),
+                               ("Analista de Testes e QA Júnior", "Evoluservices"),
+                               ("Engenheiro(a) de Teste de Software Pleno (QA)", "SoftExpert"),
+                               ("Backend QA", "Drepp"), ("Analista QA", "Astra Group")):
+            with self.subTest(title=title):
+                self.assertTrue(sqa_jobs.is_sqa(self.cfg, {"title": title, "company": company, "region": "global",
+                                                           "text": "Únete a nuestro equipo."}))
+        # strong titles don't need it, and jobs without a description fall back to the old rule
+        self.assertTrue(sqa_jobs.is_sqa(self.cfg, {"title": "QA Engineer", "company": "Acme", "region": "global",
+                                                   "text": "Join our team."}))
+        self.assertTrue(sqa_jobs.is_sqa(self.cfg, {"title": "QA Specialist", "company": "Acme", "tech": True,
+                                                   "region": "global"}))
+
+    def test_senior_titles_skipped_only_on_global(self):
+        for title in ("Senior QA Engineer", "Sr. SDET", "QA Lead", "Staff Software Engineer in Test",
+                      "Principal Test Engineer", "Test Architect"):
+            with self.subTest(title=title):
+                self.assertTrue(sqa_jobs.global_title_skipped(self.cfg, {"title": title, "region": "global"}))
+                self.assertFalse(sqa_jobs.global_title_skipped(self.cfg, {"title": title, "region": "bd"}))
+        for title in ("QA Engineer", "Junior QA Automation Engineer", "SDET II", "Mid-level QA Analyst",
+                      "Software Engineer in Test", "QA Engineer (Playwright)"):
+            with self.subTest(title=title):
+                self.assertFalse(sqa_jobs.global_title_skipped(self.cfg, {"title": title, "region": "global"}))
+
+    def test_senior_title_kept_when_years_fit(self):
+        job = {"title": "Senior Software QA Engineer (Manual Testing)", "region": "global",
+               "text": "At least 4 years of experience in using manual testing techniques"}
+        self.assertFalse(sqa_jobs.global_title_skipped(self.cfg, job))
+        self.assertTrue(sqa_jobs.global_title_skipped(self.cfg, {**job, "text": "7+ years of relevant experience"}))
+
+    def test_years_from_description_are_kept_with_the_job(self):
+        """A "Senior"-tagged posting asking for 3+ years passes; once stored (without its description)
+        it must still pass, so the years go into its experience field."""
+        job = {"title": "QA Engineer", "region": "global", "experience": "Senior",
+               "text": "You have 3+ years of experience in test automation."}
+        self.assertTrue(sqa_jobs.experience_ok(self.cfg, job))
+        stored = {k: v for k, v in sqa_jobs.note_years_asked(dict(job)).items() if k != "text"}
+        self.assertEqual(stored["experience"], "Senior · 3+ years")
+        self.assertTrue(sqa_jobs.experience_ok(self.cfg, stored))
+        self.assertEqual(sqa_jobs.note_years_asked({"experience": "2 to 4 years", "text": "1 year of experience"})
+                         ["experience"], "2 to 4 years")  # a stated field wins and is left as is
+
+    def test_cv_fit_terms(self):
+        score, terms = sqa_jobs.fit_score(self.cfg, {"title": "QA Engineer", "text":
+                                                     "Jest and Playwright, write test plans, 2-4 years of experience"})
+        for label in ("Jest/Vitest", "Playwright", "Test planning", "Junior/mid level"):
+            self.assertIn(label, terms)
 
 
 class Duplicates(unittest.TestCase):

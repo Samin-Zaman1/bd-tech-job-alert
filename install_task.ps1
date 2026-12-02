@@ -18,7 +18,7 @@ $action   = New-ScheduledTaskAction -Execute $pythonw -Argument "`"$dir\sqa_jobs
 $trigger  = New-ScheduledTaskTrigger -Once -At $start `
               -RepetitionInterval (New-TimeSpan -Minutes $IntervalMinutes)
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries `
-              -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 45) `
+              -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 2) `
               -MultipleInstances IgnoreNew
 
 Register-ScheduledTask -TaskName "SQA Job Alert" -Action $action -Trigger $trigger `

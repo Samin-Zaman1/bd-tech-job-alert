@@ -87,8 +87,13 @@ def list_jobs():
     con = sqa_jobs.db_connect()
     try:
         rows = con.execute("SELECT * FROM jobs ORDER BY first_seen DESC, posted DESC").fetchall()
-        # salary_usd: the top of the salary range per year in USD (approximate), for sorting by pay
-        return [{**dict(r), "salary_usd": sqa_jobs.salary_usd(r["salary"])} for r in rows]
+        # salary_usd: the top of the salary range per year in USD (approximate), for sorting by pay;
+        # band / years: the experience asked, for the experience filter and junior-first sort
+        out = []
+        for r in map(dict, rows):
+            band, years = sqa_jobs.experience_band(r)
+            out.append({**r, "salary_usd": sqa_jobs.salary_usd(r["salary"], r["region"]), "band": band, "years": years})
+        return out
     finally:
         con.close()
 
@@ -227,8 +232,9 @@ def test_company(data):
         jobs = sqa_jobs.fetch_company(c)
     except Exception as exc:
         return {"error": str(exc), "jobs": []}
-    jobs = [{"title": j["title"], "url": j["url"], "location": j["location"], "kept": sqa_jobs.is_sqa(cfg, j)}
-            for j in jobs]
+    open_ids = {j["id"] for j in sqa_jobs.global_company_jobs(cfg, c, jobs)}  # all of them unless board is global
+    jobs = [{"title": j["title"], "url": j["url"], "location": j["location"],
+             "kept": sqa_jobs.is_sqa(cfg, j) and j["id"] in open_ids} for j in jobs]
     return {"error": "", "jobs": sorted(jobs, key=lambda j: not j["kept"])}
 
 
@@ -361,6 +367,12 @@ class Handler(BaseHTTPRequestHandler):
                 s["uses_cookie"] = bool((sqa_jobs.load_config().get("jobgether") or {}).get("cookie"))
                 s["has_session"] = s["has_session"] or s["uses_cookie"]
                 return self._send(200, s)
+            if path == "/api/global-status":
+                con = sqa_jobs.db_connect()
+                try:
+                    return self._send(200, sqa_jobs.meta_get(con, "global", {}))
+                finally:
+                    con.close()
             self._send(404, {"error": "not found"})
         except Exception as exc:
             self._send(500, {"error": str(exc)})
