@@ -3,10 +3,11 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "jobalert"
+name = "bd-tech-job-alert"
 dynamic = ["version"]
-description = "Personal job alert for tech jobs in Bangladesh: Bdjobs, LinkedIn, job boards, company pages and remote boards, tuned to your roles and CV"
+description = "A personal job alert for tech jobs in Bangladesh: Bdjobs, LinkedIn, job boards, company careers pages and remote boards, built from your roles and CV"
 readme = "README.md"
+license = "Unlicense"
 requires-python = ">=3.10"
 dependencies = []  # the standard library is enough; the extras below each turn on one feature
 

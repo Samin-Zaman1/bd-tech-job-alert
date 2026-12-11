@@ -1,68 +1,5 @@
 {
-  "search_keywords": [
-    "SQA",
-    "QA",
-    "Quality Assurance",
-    "Software Tester",
-    "Test Engineer",
-    "SDET",
-    "Test Automation",
-    "Testing",
-    "Automation",
-    "QE",
-    "UAT",
-    "Selenium",
-    "Playwright",
-    "Cypress",
-    "Appium",
-    "JMeter",
-    "ISTQB",
-    "SQA Engineer",
-    "QA Engineer",
-    "QA Analyst",
-    "Software Engineer in Test",
-    "Test Developer",
-    "Quality Engineer",
-    "Automation Engineer"
-  ],
-  "filters": {
-    "_help": "strong_title: unambiguous software-testing titles (SQA, SDET, QA Engineer, Software Engineer in Test, Functional Tester, UAT Analyst, Playwright/Selenium/Cypress...), always kept. weak_title: vague titles (QA Executive, Quality Engineer, QC Engineer, Tester...), kept only on a company careers page, in Bdjobs' IT category, or when the company name matches tech_company. exclude: industry words (garments, pharma, lab, PLC, call center...) that drop a job: checked in the title, and in the company name for weak matches. max_years: drop jobs asking for more years of experience than this (entry-level up to it is kept; jobs that don't say are kept). software_text: on the Global board, where remote boards carry every industry, a job is kept only when its description has one of these software-testing terms, unless its title matches software_title (SDET, QA Engineer, Software Tester, tool names…) or the company name matches software_company (… Software, … Technologies).",
-    "strong_title": "\\b(sdet|s\\.?q\\.?a|qae|qe|software (?:quality|test|testing|tester|testers|qa|qc)\\w*|(?:q\\.?a\\.?|q\\.?e\\.?)[ -]?(?:engineer|tester|lead|analyst|automation|manual|architect|intern|trainee|consultant|developer)s?|(?:automation|automated|manual|mobile|app|game|games|api|performance|load|stress|security|web|website|ui|functional|regression|integration|e2e|end[- ]to[- ]end|usability|accessibility|localization|localisation|beta|bug|android|ios|frontend|backend|embedded|firmware|data|etl|blockchain|smart contract) (?:qa|qe|tester|testers|testing|test engineer|test analyst)|test(?:ing)? (?:engineer|automation|analyst|lead|manager|architect|specialist|consultant|developer|intern|trainee|coordinator)s?|automation (?:test|qa|qe|testing|tester)\\w*|quality assurance (?:automation|tester|analyst|engineer)|(?:software |developer |engineer |engineering )in test|uat (?:engineer|analyst|tester|specialist|lead|coordinator)|quality engineer(?:ing)?[\\s(-]*(?:software|automation|qa|test)|qa ?/ ?(?:sqa|qe|testing)|sqa ?/ ?qa|selenium|playwright|cypress|appium|katalon|jmeter|gatling|loadrunner|webdriverio|robot framework|testcomplete|ranorex|tosca|xcuitest|testng|cucumber|istqb|ctfl)\\b",
-    "weak_title": "\\b(q\\.?a|qc (?:engineer|tester|analyst)|quality assurance|quality engineer\\w*|quality analyst|tester|testers|testing|automation engineer|uat)\\b",
-    "tech_company": "\\b(it|ict|software|soft|tech|techno|technology|technologies|solutions?|digital|fintech|systems?|labs?|apps?|bpo|ai|cloud|saas|web|data|cyber|telecom|interactive|studios?|games?|infotech|innovations?|computing|networks?|platforms?|limited \\(it\\))\\b",
-    "exclude": "\\b(garments?|textiles?|knit|knitting|denim|apparel|fabric|dyeing|washing|sewing|sweaters?|woven|fashion|food|foods|pharma|pharmaceuticals?|chemist|chemicals?|medical|diagnostics|hospital|civil|construction|welding|electrical|mechanical|lab|laborator(?:y|ies)|leather|footwear|plastic|packaging|cement|steel|feed|tea|merchandis\\w*|qa/qc|qc/qa|qc ?& ?qa|qa ?& ?qc|qa-qc|qc-qa|buying house|supplier|plc|scada|instrumentation|industrial|hvac|rpa|call cent(?:er|re)|contact cent(?:er|re)|customer (?:service|care)|marketing automation|ndt|dairy|poultry|cosmetics?|toiletries|printing|yarn|spinning|accessories|trims|ceramics?|glass|paint|beverage|bakery|frozen|seafood|agro|fertilizer|automobile|automotive|vehicle|tyre|battery|cable|power plant|substation|generator|transformer|rmg|sample|embroidery|audit|auditor|raters?|annotators?|inspection|inspectors?|assembly|metrology|photoshop|lqa|linguistic|translation|translator|penetration|pen ?test\\w*|psycholog\\w*|nurse|nursing|pharmacy|physician|transcription|hydraulics?|asic|intake|inspections|photonics|optical|text-to-speech|testing purposes|sonograph\\w*|clinical|revenue cycle|aviation|solar|recruitment)\\b",
-    "software_text": "\\b(software testing|software quality|test cases?|test plans?|test scripts?|test scenarios?|bugs?|bug reports?|regression test\\w*|automated tests?|test automation|automation testing|manual testing|functional testing|api testing|qa testing|user acceptance testing|selenium|playwright|cypress|appium|postman|jmeter|sdlc|stlc|unit tests?|integration tests?|end-to-end|e2e|jira|testrail|qa automation|casos de (?:teste|prueba)|testes de software|pruebas de software|testes automatizados|pruebas automatizadas|automação de testes)\\b",
-    "software_title": "\\b(sdet|s\\.?q\\.?a|software|automation|automated|selenium|playwright|cypress|appium|katalon|jmeter|webdriverio|in test|qa engineer|qa tester|test engineer|mobile|api|game|games|web|app|e2e|performance test\\w*|tester|backend|frontend|front-end|teste de software|testes|pruebas|analista (?:de )?(?:qa|testes|pruebas)|qa jr)\\b",
-    "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
-    "skip_level": "\\b(manager|head|director|vp|vice president)\\b",
-    "max_years": 4
-  },
-  "fit": {
-    "_help": "Scores how well each job matches your CV (Playwright/TypeScript, Jest, API testing with Postman/Swagger, manual and exploratory testing, test planning, CI/CD, SaaS; ~3 years). Each term found in the title, experience or description adds its weight; best fits sort first on the board.",
-    "terms": [
-      {"label": "Playwright", "pattern": "\\bplaywright\\b", "weight": 4},
-      {"label": "TypeScript", "pattern": "\\btypescript\\b", "weight": 3},
-      {"label": "JavaScript/Node", "pattern": "\\bjavascript\\b|\\bnode(?:\\.?js)?\\b", "weight": 1},
-      {"label": "API testing", "pattern": "\\bapis?\\b|rest ?api|restful|postman|swagger|openapi", "weight": 2},
-      {"label": "Automation", "pattern": "\\bautomat\\w+|\\bsdet\\b|engineer in test", "weight": 2},
-      {"label": "CI/CD", "pattern": "github actions|\\bci ?/ ?cd\\b|continuous integration", "weight": 1},
-      {"label": "SaaS/web", "pattern": "\\bsaas\\b|\\bweb app\\w*", "weight": 1},
-      {"label": "UAT/regression", "pattern": "\\buat\\b|\\bregression\\b", "weight": 1},
-      {"label": "Load testing", "pattern": "load test\\w*|performance test\\w*|\\bk6\\b|jmeter", "weight": 1},
-      {"label": "Jest/Vitest", "pattern": "\\bjest\\b|\\bvitest\\b|supertest", "weight": 2},
-      {"label": "Manual/exploratory", "pattern": "manual test\\w*|exploratory|test cases?", "weight": 1},
-      {"label": "Test planning", "pattern": "test (?:plan\\w*|strateg\\w*)|qa strateg\\w*", "weight": 1},
-      {"label": "Junior/mid level", "pattern": "\\b(?:junior|jr\\.?|entry[- ]level|associate|mid[- ]level|intermediate)\\b|\\b[1-3]\\s*(?:-|–|to)\\s*[2-4]\\s*\\+?\\s*(?:years|yrs)", "weight": 1},
-      {"label": "Java", "pattern": "\\bjava\\b", "weight": -2},
-      {"label": "C#/.NET", "pattern": "c#|\\.net\\b", "weight": -2},
-      {"label": "Mobile", "pattern": "\\bappium\\b|\\bios\\b|\\bandroid\\b|mobile app", "weight": -1},
-      {"label": "Platform-specific", "pattern": "\\b(sap|salesforce|servicenow|pega|guidewire|dynamics 365)\\b", "weight": -3},
-      {"label": "Hardware/embedded", "pattern": "\\bembedded\\b|firmware|hardware|\\bkernel\\b|automotive", "weight": -3},
-      {"label": "Other language required", "pattern": "(?:fluent|native|proficien\\w*)[^.]{0,40}\\b(german|french|spanish|dutch|japanese|portuguese|italian|polish|arabic)\\b|\\(m/[fw]/d\\)", "weight": -3},
-      {"label": "4 years asked", "pattern": "(?<![-\\u2013\\d] )(?<![-\\u2013\\d])(?<!to )\\b4\\s*\\+?\\s*(?:years|yrs)", "weight": -1},
-      {"label": "5+ years asked", "pattern": "(?<![-\\u2013\\d] )(?<![-\\u2013\\d])(?<!to )\\b(?:[5-9]|1[0-9])\\s*\\+?\\s*(?:years|yrs)", "weight": -2}
-    ]
-  },
+  "_help": "Your settings. Copied to config.json on first run; config.json is never committed. The searches (keywords, title filters, fit score, queries for each site) are built from your profile: set it up in the app (py -m jobalert ui → Profile).",
   "dedupe": {
     "_help": "reposters: recruiter/aggregator accounts that re-post other companies' jobs under their own name. Their copy of a job already tracked (same title, same board) is treated as a duplicate.",
     "reposters": [
@@ -75,9 +12,9 @@
     "skilljobs": true,
     "nextjobz": true,
     "companies": true,
-    "linkedin_posts": true,
-    "linkedin_jobs": true,
-    "jobgether": true,
+    "linkedin_posts": false,
+    "linkedin_jobs": false,
+    "jobgether": false,
     "global": true
   },
   "companies": {
@@ -93,77 +30,20 @@
     ]
   },
   "linkedin": {
-    "keywords": [
-      "SQA",
-      "QA",
-      "Quality Assurance",
-      "Software Tester",
-      "Software Testing",
-      "Test Engineer",
-      "SDET",
-      "Test Automation",
-      "QA Automation",
-      "Playwright",
-      "API Testing",
-      "Selenium",
-      "Cypress",
-      "Appium",
-      "SQA Engineer",
-      "QA Engineer",
-      "QA Analyst",
-      "Test Analyst",
-      "Software Engineer in Test",
-      "Quality Engineer",
-      "Automation Engineer",
-      "Manual Testing",
-      "Postman"
-    ],
     "location": "Bangladesh",
     "posted_within_seconds": 2592000,
     "max_pages": 10,
     "stop_after_empty_pages": 4,
     "delay_seconds": 15,
-    "_help": "keywords are combined into one OR search ranked by relevance; paging stops after stop_after_empty_pages pages in a row with no QA match, or when results run out. extra_searches are single-keyword searches that find jobs the combined search ranks out of reach; extra_per_run of them run each check, taking turns. delay_seconds (plus up to half again, at random) between pages: LinkedIn allows about one request a minute.",
+    "_help": "keywords are combined into one OR search ranked by relevance; paging stops after stop_after_empty_pages pages in a row with no match, or when results run out. extra_searches are single-keyword searches that find jobs the combined search ranks out of reach; extra_per_run of them run each check, taking turns. delay_seconds (plus up to half again, at random) between pages: LinkedIn allows about one request a minute.",
     "label_work_mode": true,
-    "extra_searches": [
-      "SQA",
-      "SQA Engineer",
-      "QA Engineer",
-      "Software Quality Assurance",
-      "Software Tester",
-      "Test Engineer",
-      "QA Automation",
-      "SDET",
-      "QA Analyst",
-      "Manual Testing",
-      "Quality Assurance Engineer",
-      "Test Automation",
-      "Playwright",
-      "Selenium",
-      "QA Intern"
-    ],
     "extra_per_run": 4
   },
   "skilljobs": {
-    "_help": "skill.jobs search page; each search returns every matching job (it's a small board).",
-    "searches": [
-      "qa",
-      "sqa",
-      "test",
-      "quality",
-      "automation"
-    ]
+    "_help": "skill.jobs search page; each search returns every matching job (it's a small board)."
   },
   "nextjobz": {
     "_help": "NextJobz job search; 10 jobs a page, up to `pages` pages per search.",
-    "searches": [
-      "sqa",
-      "qa",
-      "software tester",
-      "test engineer",
-      "quality assurance",
-      "automation"
-    ],
     "pages": 3
   },
   "notify": {
@@ -183,67 +63,21 @@
     }
   },
   "linkedin_jobs": {
-    "_help": "LinkedIn's job search with your logged-in session (see linkedin_posts.py): every result in Bangladesh, where the public search the linkedin source uses stops at ~10. per_run keywords each run, taking turns; up to pages pages of 25 per keyword; jobs posted within linkedin.posted_within_seconds. geo_id is LinkedIn's id for Bangladesh.",
+    "_help": "Off by default. LinkedIn's job search with your own logged-in session (jobalert/sources/linkedin_browser.py): every result in Bangladesh, where the public search stops at about 10. per_run keywords each check, taking turns; up to pages pages of 25 per keyword. geo_id is LinkedIn's id for Bangladesh. LinkedIn doesn't allow automated access: use it at your own risk.",
     "check_every_hours": 12,
     "per_run": 3,
     "pages": 4,
     "geo_id": "106215326",
-    "show_browser": false,
-    "keywords": [
-      "SQA",
-      "SQA Engineer",
-      "QA Engineer",
-      "Software Quality Assurance",
-      "Quality Assurance Engineer",
-      "Software Tester",
-      "Software Testing",
-      "Test Engineer",
-      "QA Automation",
-      "Test Automation",
-      "SDET",
-      "QA Analyst",
-      "Manual Testing",
-      "API Testing",
-      "Playwright",
-      "Selenium",
-      "Cypress",
-      "Appium",
-      "QA Intern",
-      "Junior QA",
-      "QA Executive",
-      "Automation Tester",
-      "QA Tester",
-      "Test Analyst",
-      "Quality Engineer",
-      "Performance Testing",
-      "QA Lead"
-    ]
+    "show_browser": false
   },
   "linkedin_posts": {
-    "_help": "Uses your logged-in LinkedIn session (see linkedin_posts.py). Each query is one search of the past week's posts.",
+    "_help": "Off by default. LinkedIn 'we're hiring' posts, searched with your own logged-in session (jobalert/sources/linkedin_browser.py), each query one search of the past week's posts. LinkedIn doesn't allow automated access: use it at your own risk.",
     "check_every_hours": 6,
     "scrolls": 10,
-    "show_browser": false,
-    "queries": [
-      "hiring SQA Bangladesh",
-      "hiring SQA Dhaka",
-      "hiring QA engineer Bangladesh",
-      "hiring QA engineer Dhaka",
-      "QA automation hiring Dhaka",
-      "hiring QA automation engineer Bangladesh",
-      "hiring junior SQA Bangladesh",
-      "hiring SQA engineer",
-      "SQA engineer vacancy",
-      "hiring QA tester Bangladesh",
-      "hiring SDET Dhaka",
-      "test automation engineer hiring Dhaka",
-      "hiring SQA intern Dhaka",
-      "manual QA hiring Dhaka",
-      "SQA job circular"
-    ]
+    "show_browser": false
   },
   "jobgether": {
-    "_help": "Your Jobgether matches page, read with your logged-in Jobgether session (see jobgether.py). cookie: the Cookie header copied from your logged-in browser (DevTools → Network); leave empty to use py jobgether.py --login instead. Only offers whose title passes the filters are opened, at most max_offers per check.",
+    "_help": "Off by default. Your Jobgether matches page, read with your own logged-in Jobgether session (py -m jobalert.sources.jobgether --login). cookie: alternatively, the Cookie header copied from your logged-in browser (DevTools → Network). Only offers whose title passes your filters are opened, at most max_offers per check.",
     "check_every_hours": 6,
     "scrolls": 5,
     "max_offers": 40,
@@ -251,9 +85,8 @@
     "cookie": ""
   },
   "global": {
-    "_help": "Remote SQA jobs (the Global board). eligibility = who may apply (\"Not stated\" when the source doesn't say; those count as open). Only jobs open worldwide, to Asia/APAC/South Asia, to UTC+6 or to Bangladesh are kept; roles limited to other countries are dropped. skip_title drops global roles above your level (abroad, Senior/Lead/Staff usually asks 5+ years); filters.max_years still applies to the years a posting states. Broad worldwide searches stop after stop_after_weak_pages pages in a row where under a quarter of the titles are QA roles.",
+    "_help": "The Global remote board. eligibility = who may apply (\"Not stated\" when the source doesn't say; those count as open). Only jobs open worldwide, to Asia/APAC/South Asia, to UTC+6 or to Bangladesh are kept. Broad worldwide searches stop after stop_after_weak_pages pages in a row where under a quarter of the titles match your roles. The searches themselves are built from your profile.",
     "check_every_hours": 6,
-    "skip_title": "\\b(senior|sr\\.?|lead|staff|principal|architect|head|manager|director)\\b",
     "linkedin_pages": 6,
     "linkedin": {
       "enabled": false
@@ -263,63 +96,12 @@
       "country": "Bangladesh",
       "archive_after_days": 7,
       "delay_seconds": 2,
-      "worldwide_queries": [
-        "qa",
-        "test",
-        "sdet",
-        "quality assurance",
-        "playwright",
-        "cypress"
-      ],
       "worldwide_pages": 60,
       "stop_after_weak_pages": 3,
-      "queries": [
-        "qa engineer",
-        "sdet",
-        "test automation",
-        "software tester",
-        "qa automation",
-        "quality assurance",
-        "test engineer",
-        "qa analyst",
-        "qa tester",
-        "manual qa",
-        "manual testing",
-        "playwright",
-        "typescript qa",
-        "api testing",
-        "postman",
-        "jest",
-        "selenium",
-        "cypress",
-        "software quality",
-        "quality engineer",
-        "test analyst",
-        "junior qa",
-        "qa specialist",
-        "e2e testing",
-        "regression testing",
-        "uat",
-        "automation engineer",
-        "software engineer in test"
-      ],
       "pages": 5
     },
     "jobicy": {
       "enabled": true,
-      "tags": [
-        "qa",
-        "qa engineer",
-        "test automation",
-        "sdet",
-        "quality assurance",
-        "software tester",
-        "playwright",
-        "manual testing",
-        "api testing",
-        "test engineer",
-        "qa automation"
-      ],
       "geos": [
         "apac"
       ]
@@ -339,33 +121,9 @@
     "workable": {
       "enabled": true,
       "country": "Bangladesh",
-      "queries": [
-        "qa",
-        "tester",
-        "software testing",
-        "test automation",
-        "quality assurance",
-        "sdet",
-        "test engineer",
-        "automation"
-      ],
       "pages": 2,
-      "worldwide_queries": [
-        "qa",
-        "tester",
-        "test automation",
-        "sdet",
-        "quality assurance"
-      ],
       "worldwide_pages": 15,
       "stop_after_weak_pages": 3
-    },
-    "remotefirstjobs": {
-      "enabled": false,
-      "categories": [
-        "qa"
-      ],
-      "pages": 5
     }
   }
 }

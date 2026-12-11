@@ -1,6 +1,6 @@
 """Checks the CV reader (cv.py) on made-up CVs: text, .docx, years of experience, roles.
 
-    py test_cv.py
+    py -m unittest tests.test_cv
 """
 
 import datetime as dt

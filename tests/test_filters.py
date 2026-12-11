@@ -1,7 +1,8 @@
-"""Checks the title filters in config.json against known QA job titles and look-alikes.
+"""The title filters each role builds, checked against real job titles and look-alikes, plus the
+helpers that read postings. Uses only the shipped files (config.example.json, the catalog), never your
+own config.json.
 
-Run after editing config.json -> filters:
-    py test_filters.py
+    py -m unittest discover -s tests
 """
 
 import datetime as dt
@@ -9,11 +10,15 @@ import json
 import re
 import unittest
 
-from jobalert import config, dedupe, matching, paths
+from jobalert import dedupe, matching, paths
 from jobalert import salary as salaries
 from jobalert import text as texts
 from jobalert import profile as job_profile
 from jobalert.sources import bangladesh, linkedin, linkedin_browser
+
+# The shipped example config, and the search a junior SQA profile builds from it.
+EXAMPLE = json.loads((paths.EXAMPLE_CONFIG_PATH).read_text(encoding="utf-8"))
+SQA = job_profile.build_config({"roles": ["sqa"], "level": "junior"}, EXAMPLE)
 
 # Software-testing titles kept wherever they're posted, even by a company with a non-tech name.
 STRONG = [
@@ -72,7 +77,8 @@ KEPT_LEVELS = ["SQA Engineer", "Senior SQA Engineer", "QA Automation Engineer II
 
 
 class TitleFilters(unittest.TestCase):
-    cfg = config.load_config()
+    """The SQA role's filters against about 140 real titles and look-alikes."""
+    cfg = SQA
     no_levels = {**cfg, "filters": {**cfg["filters"], "skip_level": ""}}
 
     def kept(self, title, company, **extra):
@@ -102,17 +108,6 @@ class TitleFilters(unittest.TestCase):
         for title, company in DROP:
             with self.subTest(title=title, company=company):
                 self.assertFalse(self.kept(title, company))
-
-
-# The shipped example config: the same for everyone, unlike your own config.json.
-EXAMPLE = json.loads((paths.EXAMPLE_CONFIG_PATH).read_text(encoding="utf-8"))
-
-
-class GeneratedSQAFilters(TitleFilters):
-    """The same title suite against filters built by job_profile from the SQA role, proving the
-    catalog's SQA role keeps and drops exactly what the hand-made filters do."""
-    cfg = job_profile.build_config({"roles": ["sqa"], "level": "junior"}, EXAMPLE)
-    no_levels = {**cfg, "filters": {**cfg["filters"], "skip_level": ""}}
 
 
 # Per role: titles kept at a non-tech-sounding company (strong), titles kept only at a tech company
@@ -164,9 +159,10 @@ ROLE_TITLES = {
     "data_analyst": {
         "strong": ["Data Analyst", "Junior Data Analyst", "Business Intelligence Analyst", "BI Developer", "Power BI Developer",
                    "Tableau Developer", "Reporting Analyst", "Product Analyst", "Analytics Engineer", "SQL Developer"],
-        "weak": ["MIS Executive", "Research Analyst"],
+        "weak": ["MIS Executive", "Research Analyst", "Analytics Officer"],
         "drop": ["Data Entry Operator", "Data Collector", "Credit Analyst", "Financial Analyst", "Data Entry Executive",
-                 "MIS Executive (Garments)"],
+                 "MIS Executive (Garments)", "Junior Web Developer & Digital Tracking Assistant (Shopify & Analytics)",
+                 "Python and Kubernetes Software Engineer - Data, Workflows, AI/ML & Analytics"],
     },
     "data_engineer": {
         "strong": ["Data Engineer", "Senior Data Engineer", "ETL Developer", "Big Data Engineer", "Database Administrator",
@@ -262,12 +258,15 @@ class ProfileBuilder(unittest.TestCase):
     def build(self, **profile):
         return self.jp.build_config(profile, EXAMPLE)
 
-    def test_sqa_matches_hand_made_search(self):
-        cfg, hand = self.build(roles=["sqa"], level="junior"), EXAMPLE
-        self.assertEqual(cfg["search_keywords"], hand["search_keywords"])
-        self.assertEqual((cfg["filters"]["skip_level"], cfg["filters"]["max_years"]),
-                         (hand["filters"]["skip_level"], hand["filters"]["max_years"]))
-        self.assertEqual(cfg["global"]["skip_title"], hand["global"]["skip_title"])
+    def test_junior_sqa_search(self):
+        cfg = self.build(roles=["sqa"], level="junior")
+        self.assertEqual(cfg["search_keywords"][:3], ["SQA", "QA", "Quality Assurance"])
+        self.assertEqual(cfg["filters"]["max_years"], 4)
+        self.assertTrue(re.search(cfg["filters"]["skip_level"], "QA Manager", re.I))
+        self.assertTrue(re.search(cfg["global"]["skip_title"], "Senior QA Engineer", re.I))
+        for section in (cfg["linkedin"]["keywords"], cfg["linkedin_posts"]["queries"], cfg["skilljobs"]["searches"],
+                        cfg["global"]["himalayas"]["queries"], cfg["global"]["jobicy"]["tags"]):
+            self.assertTrue(section)
 
     def test_two_roles_share_the_search(self):
         cfg = self.build(roles=["frontend", "uiux"], level="junior")
@@ -331,8 +330,8 @@ class ProfileBuilder(unittest.TestCase):
 
 
 class MaxYears(unittest.TestCase):
-    """config.json's own limit: 4-year roles are kept (ranked lower by fit), 5+ are dropped."""
-    cfg = config.load_config()
+    """A junior's limit: 4-year roles are kept (ranked lower by fit), 5+ are dropped."""
+    cfg = SQA
 
     def test_limit(self):
         self.assertTrue(matching.experience_ok(self.cfg, {"experience": "At least 4 years"}))
@@ -499,7 +498,7 @@ class Salary(unittest.TestCase):
 
 class GlobalBoard(unittest.TestCase):
     """Who may apply to a remote job, and the level filter that applies only to the Global board."""
-    cfg = config.load_config()
+    cfg = SQA
 
     def test_open_to_bangladesh(self):
         for restriction in ("", "Worldwide", "Anywhere in the world", "APAC", "Asia", "South Asia", "Asia-Pacific",
@@ -591,10 +590,11 @@ class GlobalBoard(unittest.TestCase):
                          ["experience"], "2 to 4 years")  # a stated field wins and is left as is
 
     def test_cv_fit_terms(self):
-        score, terms = matching.fit_score(self.cfg, {"title": "QA Engineer", "text":
-                                                     "Jest and Playwright, write test plans, 2-4 years of experience"})
-        for label in ("Jest/Vitest", "Playwright", "Test planning", "Junior/mid level"):
+        cfg = job_profile.build_config({"roles": ["sqa"], "level": "junior", "skills": ["playwright", "jest"]}, EXAMPLE)
+        score, terms = matching.fit_score(cfg, {"title": "Junior QA Engineer", "text": "Jest and Playwright, test plans"})
+        for label in ("Jest / Vitest", "Playwright", "Junior/mid level"):
             self.assertIn(label, terms)
+        self.assertLess(matching.fit_score(cfg, {"title": "QA Engineer", "text": "Java, 5+ years"})[0], 0)
 
 
 class Duplicates(unittest.TestCase):

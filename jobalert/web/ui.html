@@ -218,6 +218,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); box-sha
 }
 .savebar:not(.show) { visibility: hidden; transition: transform .2s ease, visibility 0s .2s; }
 .savebar.show { transform: translate(-50%, 0); }
+.offline { position: fixed; inset: 0 0 auto 0; z-index: 60; padding: 12px 20px; text-align: center;
+  background: var(--text); color: var(--bg); font-weight: 600; }
 .savebar .btn { box-shadow: none; }
 .savebar .btn.ghost { color: var(--bg); }
 .savebar .btn.ghost:hover { background: color-mix(in srgb, var(--bg) 15%, transparent); }
@@ -750,10 +752,6 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
             <span class="label">Workable worldwide searches</span>
             <div class="chips" data-path="global.workable.worldwide_queries"></div>
           </div>
-          <div class="toggle-row sub">
-            <div><div class="t">Remote First Jobs</div><div class="d">Every job in its matching category, from its public API (a few hundred), each with the countries it hires in.</div></div>
-            <label class="switch"><input type="checkbox" data-path="global.remotefirstjobs.enabled"><span></span></label>
-          </div>
         </div>
         <div class="toggle-row">
           <div><div class="t">Jobgether matches</div><div class="d">The jobs on your Jobgether matches page, read with your own Jobgether login.</div></div>
@@ -897,7 +895,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
     </div>
     <div class="card">
       <div class="card-head" style="display:flex;justify-content:space-between;align-items:center">
-        <div><h2>Log</h2><p>Last 300 lines of sqa_jobs.log, newest at the bottom.</p></div>
+        <div><h2>Log</h2><p>Last 300 lines of jobalert.log, newest at the bottom.</p></div>
         <button class="btn ghost" id="logRefresh">Refresh</button>
       </div>
       <div class="card-body"><pre class="log" id="log"></pre></div>
@@ -905,6 +903,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
   </section>
 </main>
 
+<div class="offline" id="offline" role="alert" hidden>The app has stopped. Open BD Tech Job Alert again to carry on.</div>
 <div class="savebar" id="savebar">
   <span>Unsaved changes</span>
   <button class="btn ghost" id="discardBtn">Discard</button>
@@ -1002,7 +1001,7 @@ let jobs = [];
 let filter = { status: "inbox", q: "", source: "", region: "bd", mode: "all", elig: "all", years: "", sort: "fit" };
 let openNotes = new Set();
 try {
-  const saved = JSON.parse(localStorage.getItem("sqa.filter") || "{}");
+  const saved = JSON.parse(localStorage.getItem("jobalert.filter") || "{}");
   Object.assign(filter, saved, { q: "" });
 } catch {}
 if (filter.status === "new") filter.status = "inbox";  // the separate New list became Inbox
@@ -1298,7 +1297,7 @@ $("#jobList").addEventListener("input", e => {
 
 function setFilter(patch) {
   Object.assign(filter, patch);
-  try { localStorage.setItem("sqa.filter", JSON.stringify({ status: filter.status, source: filter.source, region: filter.region, mode: filter.mode, elig: filter.elig, years: filter.years, sort: filter.sort, v: 2 })); } catch {}
+  try { localStorage.setItem("jobalert.filter", JSON.stringify({ status: filter.status, source: filter.source, region: filter.region, mode: filter.mode, elig: filter.elig, years: filter.years, sort: filter.sort, v: 2 })); } catch {}
   renderJobs();
 }
 $("#q").addEventListener("input", e => setFilter({ q: e.target.value }));
@@ -1310,7 +1309,7 @@ $$("#regionTabs button").forEach(b => b.onclick = () => setFilter({ region: b.da
 let globalState = {};
 const GLOBAL_NAMES = { linkedin: "LinkedIn", himalayas: "Himalayas", jobicy: "Jobicy", remoteok: "RemoteOK",
                        workingnomads: "Working Nomads", weworkremotely: "We Work Remotely", remotive: "Remotive",
-                       workable: "Workable", remotefirstjobs: "Remote First Jobs" };
+                       workable: "Workable" };
 async function loadGlobalStatus() {
   try { globalState = await api("/api/global-status"); } catch { globalState = {}; }
   renderRegionNote();
@@ -1743,7 +1742,7 @@ async function loadSchedule() {
       <div><div class="l">Next run</div><div class="v">${!disabled && s.next_run ? esc(fmtDate(s.next_run)) : "—"}</div></div>
     </div>
     <div class="sched-controls">
-      <div class="field"><label for="ivl">Check every (minutes)</label><input type="number" id="ivl" min="5" max="1440" value="${s.interval_minutes || 30}"></div>
+      <div class="field"><label for="ivl">Check every (minutes)</label><input type="number" id="ivl" min="5" max="1440" value="${s.interval_minutes || 720}"></div>
       <button class="btn" data-sched="install">Update frequency</button>
       <span class="spacer"></span>
       <button class="btn" data-sched="${disabled ? "enable" : "disable"}">${disabled ? "Resume" : "Pause"}</button>
@@ -1757,7 +1756,7 @@ $("#schedBody").addEventListener("click", async e => {
   if (action === "remove" && !confirm("Remove the scheduled task? Background checks will stop until you install it again.")) return;
   $$("#schedBody button").forEach(x => x.disabled = true);
   try {
-    await api("/api/schedule", { action, interval_minutes: +($("#ivl")?.value || 30) });
+    await api("/api/schedule", { action, interval_minutes: +($("#ivl")?.value || 720) });
     toast({ install: "Schedule saved.", enable: "Background checks resumed.", disable: "Background checks paused.", remove: "Schedule removed." }[action], "ok");
   } catch (err) { toast(err.message, "err"); }
   loadSchedule();
@@ -1978,6 +1977,11 @@ loadLinkedInStatus();
 loadJobgetherStatus();
 loadGlobalStatus();
 pollRun(true);
+// The app stops by itself once no tab has checked in for a while; an open tab keeps it running.
+setInterval(async () => {
+  try { await fetch("/api/ping", { cache: "no-store" }); $("#offline").hidden = true; }
+  catch { $("#offline").hidden = false; }
+}, 60000);
 const startView = location.hash.slice(1);
 if (startView === "bangladesh" || startView === "global") filter.region = startView === "global" ? "global" : "bd";
 showView(["jobs", "profile", "companies", "settings", "schedule"].includes(startView) ? startView : "jobs");

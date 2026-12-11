@@ -48,7 +48,7 @@ def relevant_pages(cfg, opts, pages, titles_of):
 def fetch_himalayas(cfg):
     """Two passes. First `queries` with country= (Himalayas then returns only jobs a resident of that
     country may apply to, so those count as open to Bangladesh). Then `worldwide_queries` with no
-    country, paged up to `worldwide_pages` deep until the results stop being QA roles: every remote QA
+    country, paged up to `worldwide_pages` deep until the results stop matching your roles: every remote
     job, labelled with who may apply."""
     h = cfg["global"].get("himalayas") or {}
 
@@ -93,7 +93,7 @@ def fetch_himalayas(cfg):
 def fetch_jobicy(cfg):
     jc = cfg["global"].get("jobicy") or {}
     # Each tag is searched everywhere, plus the latest jobs in each region of `geos` (e.g. "apac").
-    searches = [{"tag": t} for t in jc.get("tags") or ["qa engineer", "test automation"]]
+    searches = [{"tag": t} for t in jc.get("tags") or []]
     searches += [{"geo": g} for g in jc.get("geos") or []]
     for params in searches:
         try:
@@ -235,41 +235,10 @@ def _workable_worldwide(cfg, w, seen):
                           (j.get("created") or "")[:19], experience=j.get("employmentType") or "", text=text)
 
 
-REMOTEFIRSTJOBS_API = "https://remotefirstjobs.com/api/search-jobs"
-
-
-def fetch_remotefirstjobs(cfg):
-    """Remote First Jobs' free public API (https://remotefirstjobs.com/remote-jobs-api; its robots.txt
-    keeps crawlers off /api/, but that page invites API use): every job in its QA category
-    (global.remotefirstjobs.categories), 100 a page, 5 pages at most. Its terms ask users to link to
-    the job on Remote First Jobs, which the job's link does. A job listing no locations is labelled
-    "Not stated"."""
-    r = cfg["global"].get("remotefirstjobs") or {}
-    for category in r.get("categories") or ["qa"]:
-        for page in range(r.get("pages", 5)):
-            try:
-                data = json.loads(http_get(REMOTEFIRSTJOBS_API, {"category": category, "page": page},
-                                           headers={"Accept": "application/json"}, retries=2))
-            except Exception as exc:
-                log.warning("Remote First Jobs %r page %d skipped: %s", category, page, exc)
-                break
-            jobs = data.get("jobs") or []
-            for j in jobs:
-                where = ", ".join(re.sub(r"^In\s+", "", x) for x in j.get("locations") or [])
-                yield remote_job("RemoteFirstJobs", j["id"], j["title"], j.get("company_name"), j["url"],
-                                  where or NOT_STATED, j.get("published_at"),
-                                  salary=salary_text(j.get("salary_min"), j.get("salary_max"), "USD", "year"),
-                                  experience=j.get("seniority") or "", text=j.get("description"))
-            if len(jobs) < 100:
-                break
-            time.sleep(1)
-
-
 # LinkedIn last: its rate-limit back-offs can take minutes, so the fast feeds finish first.
 GLOBAL_SOURCES = {"himalayas": fetch_himalayas, "jobicy": fetch_jobicy, "remoteok": fetch_remoteok,
                   "workingnomads": fetch_workingnomads, "weworkremotely": fetch_weworkremotely,
-                  "remotive": fetch_remotive, "workable": fetch_workable, "remotefirstjobs": fetch_remotefirstjobs,
-                  "linkedin": fetch_linkedin_global}
+                  "remotive": fetch_remotive, "workable": fetch_workable, "linkedin": fetch_linkedin_global}
 
 
 def fetch_global(cfg, con, force=False):

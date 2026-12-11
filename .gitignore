@@ -8,6 +8,7 @@ jobgether_session/
 jobgether_dump.*
 
 # Personal data and generated output
+TODO.md
 jobs.db
 jobs.db-journal
 jobs.html
@@ -22,3 +23,7 @@ venv/
 
 # One-off database backups (personal data)
 jobs.before-*.db
+
+# Build output (packaging/build.ps1)
+build/
+dist/

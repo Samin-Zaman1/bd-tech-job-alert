@@ -65,7 +65,7 @@ def fetch_skilljobs(cfg):
     """skill.jobs, read from its search page, which carries the matching jobs as data for its scripts
     (its job API is off limits in robots.txt). A small board, so each search returns all its matches."""
     seen = set()
-    for q in (cfg.get("skilljobs") or {}).get("searches") or ["qa", "sqa", "test", "quality", "automation"]:
+    for q in (cfg.get("skilljobs") or {}).get("searches") or []:
         try:
             payload = next_payload(http_get(f"{SKILLJOBS}/browse-jobs", {"search": q}, retries=2))
         except Exception as exc:
@@ -117,7 +117,7 @@ def fetch_nextjobz(cfg):
     """NextJobz, read from its public job search pages (10 jobs a page)."""
     nj = cfg.get("nextjobz") or {}
     seen = set()
-    for q in nj.get("searches") or ["sqa", "qa", "software tester", "test engineer", "quality assurance"]:
+    for q in nj.get("searches") or []:
         for page in range(1, nj.get("pages", 3) + 1):
             try:
                 body = http_get(f"{NEXTJOBZ}/jobs", {"q": q, "page": page}, retries=2)

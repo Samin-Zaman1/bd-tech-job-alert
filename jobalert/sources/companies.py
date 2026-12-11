@@ -203,7 +203,7 @@ def detect_company_type(url):
 
 
 def fetch_company(c):
-    """All postings on one company's page, before the SQA filter."""
+    """All postings on one company's page, before your filters."""
     jobs = list(COMPANY_TYPES[c.get("type") or detect_company_type(c["url"])](c))
     if c.get("location"):  # e.g. only the Dhaka roles of a global company
         jobs = [j for j in jobs if not j["location"] or re.search(c["location"], j["location"], re.I)]

@@ -14,8 +14,6 @@ def is_match(cfg, job):
     return explain_match(cfg, job)[0]
 
 
-is_match = is_match  # the name from when this tool only looked for SQA jobs
-
 
 def explain_match(cfg, job):
     """(kept, reason): the first role that keeps the job, or why the closest one dropped it (a role

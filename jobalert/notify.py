@@ -84,12 +84,12 @@ def notify(cfg, jobs, header):
             notify_desktop(header, msg, url)
         except Exception:
             log.exception("Desktop notification failed")
-    if n["telegram"].get("enabled"):
+    if (n.get("telegram") or {}).get("enabled"):
         try:
             notify_telegram(n["telegram"], jobs, header)
         except Exception:
             log.exception("Telegram notification failed")
-    if n["email"].get("enabled"):
+    if (n.get("email") or {}).get("enabled"):
         try:
             notify_email(n["email"], jobs, header)
         except Exception:
@@ -107,11 +107,11 @@ def write_report(con, new_ids):
         f'<td><a href="{e(r["url"])}" target="_blank">{e(r["title"])}</a></td><td>{e(r["company"])}</td>'
         f'<td>{e(r["location"])}</td><td>{e(r["salary"])}</td><td>{e(r["deadline"])}</td><td>{e(r["source"])}</td></tr>'
         for r in rows)
-    paths.REPORT_PATH.write_text(f"""<!doctype html><html><head><meta charset="utf-8"><title>SQA Jobs</title>
+    paths.REPORT_PATH.write_text(f"""<!doctype html><html><head><meta charset="utf-8"><title>Tech jobs</title>
 <style>body{{font-family:Segoe UI,sans-serif;margin:24px;background:#fff;color:#222}}
 table{{border-collapse:collapse;width:100%}}td,th{{padding:6px 10px;border-bottom:1px solid #ddd;text-align:left;font-size:14px}}
 tr.new{{background:#fff6d6}}a{{color:#0a58ca}}</style></head><body>
-<h2>SQA jobs in Bangladesh — {len(rows)} tracked</h2>
+<h2>Tech jobs in Bangladesh — {len(rows)} tracked</h2>
 <p>Updated {dt.datetime.now():%Y-%m-%d %H:%M}. Highlighted rows are new since the last check.</p>
 <table><tr><th>First seen</th><th>Title</th><th>Company</th><th>Location</th><th>Salary</th><th>Deadline</th><th>Source</th></tr>
 {trs}</table></body></html>""", encoding="utf-8")

@@ -89,15 +89,15 @@ def _run_check(cfg, con, force):
     gl_new = [j for j in new if j.get("region") == "global"]
     if first_global:
         if gl_new:
-            notify(cfg, gl_new[:3], f"Global remote board ready: {len(gl_new)} SQA jobs open to Bangladesh")
+            notify(cfg, gl_new[:3], f"Global remote board ready: {len(gl_new)} remote jobs open to Bangladesh")
         gl_new = []
     alert = bd_new + gl_new
     if alert:
         if first_run:
-            notify(cfg, alert, f"SQA job alert is running — tracking {len(alert)} current jobs")
+            notify(cfg, alert, f"Job alert is running — tracking {len(alert)} current jobs")
         else:
             parts = [f"{len(bd_new)} Bangladesh" if bd_new else "", f"{len(gl_new)} global remote" if gl_new else ""]
-            notify(cfg, alert, f"{len(alert)} new SQA job{'s' if len(alert) > 1 else ''} "
+            notify(cfg, alert, f"{len(alert)} new job{'s' if len(alert) > 1 else ''} "
                                f"({', '.join(p for p in parts if p)})")
     for j in new:
         print(f"[NEW] {job_line(j)}\n      {j['url']}")

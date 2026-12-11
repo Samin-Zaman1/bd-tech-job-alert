@@ -1,3 +1,4 @@
 @echo off
-rem Double-click to open the SQA Job Alert web UI. Close this window to stop it.
-py "%~dp0app.py"
+rem Double-click to open BD Tech Job Alert from the source code. It stops by itself after you close its tab.
+cd /d "%~dp0"
+py -m jobalert

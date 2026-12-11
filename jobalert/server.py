@@ -1,6 +1,9 @@
 """The local web app: http://127.0.0.1:8765, reachable only from this computer.
 
     py -m jobalert ui [--port 8765] [--no-browser]
+
+Opening it again while it runs just opens another browser tab. It stops by itself once no tab has
+been open for IDLE_MINUTES (the page checks in every minute), unless a check is still running.
 """
 
 import base64
@@ -12,10 +15,12 @@ import re
 import subprocess
 import sys
 import threading
+import time
+import urllib.request
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from jobalert import ai, cv, paths, profile, store
+from jobalert import ai, cv, paths, profile, schedule, store
 from jobalert.config import load_config, save_config, validate_company
 from jobalert.dedupe import dup_key
 from jobalert.matching import experience_band, explain_match, is_match
@@ -23,11 +28,12 @@ from jobalert.salary import salary_usd
 from jobalert.sources import discover
 from jobalert.sources.companies import fetch_company, global_company_jobs
 
-TASK_NAME = "SQA Job Alert"  # the Windows scheduled task (install_task.ps1)
 STATUSES = ("new", "saved", "applied", "dismissed")
-NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 MAX_BODY = 12 * 1024 * 1024  # a CV upload (base64) is the largest request
 CSRF_HEADER = ("X-Requested-With", "jobalert-ui")
+APP_ID = "bd-tech-job-alert"  # how a second launch recognises a running app on the port
+IDLE_MINUTES = 10
+last_request = time.monotonic()
 
 
 def _now():
@@ -41,11 +47,11 @@ def _now():
 class Runner:
     """Runs one background command at a time and keeps its output for the page to poll."""
 
-    COMMANDS = {
-        "check": ["-m", "jobalert", "check", "--all"],
-        "test": ["-m", "jobalert", "test"],
-        "login": ["-m", "jobalert.sources.linkedin_browser", "--login"],
-        "jobgether_login": ["-m", "jobalert.sources.jobgether", "--login"],
+    COMMANDS = {  # arguments to this program (see cli.py)
+        "check": ["check", "--all"],
+        "test": ["test"],
+        "login": ["login", "linkedin"],
+        "jobgether_login": ["login", "jobgether"],
     }
     SESSION_KEYS = {"login": "linkedin_posts", "jobgether_login": "jobgether"}
 
@@ -65,8 +71,9 @@ class Runner:
 
     def _run(self, kind):
         try:
-            proc = subprocess.run([sys.executable, *self.COMMANDS[kind]], cwd=paths.CODE_DIR, capture_output=True,
-                                  text=True, encoding="utf-8", errors="replace", creationflags=NO_WINDOW)
+            proc = subprocess.run([*schedule.program(), *self.COMMANDS[kind]], cwd=paths.CODE_DIR,
+                                  capture_output=True, text=True, encoding="utf-8", errors="replace",
+                                  creationflags=schedule.NO_WINDOW)
             # The command mirrors its log to stderr; stdout holds the summary lines.
             out, code = proc.stdout.strip() or proc.stderr.strip(), proc.returncode
             if code:
@@ -294,49 +301,13 @@ def ai_suggest(data):
 # Scheduled task
 # --------------------------------------------------------------------------- #
 
-def _ps(script):
-    proc = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-                           "-Command", script], cwd=paths.CODE_DIR, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace", creationflags=NO_WINDOW)
-    if proc.returncode:
-        raise RuntimeError(proc.stderr.strip() or proc.stdout.strip() or "PowerShell failed")
-    return proc.stdout.strip()
-
-
-def schedule_status():
-    out = _ps(f"""
-$t = Get-ScheduledTask -TaskName '{TASK_NAME}' -ErrorAction SilentlyContinue
-if (-not $t) {{ 'null'; exit }}
-$i = $t | Get-ScheduledTaskInfo
-$fmt = {{ param($d) if ($d -and $d.Year -gt 2000) {{ $d.ToString('s') }} else {{ $null }} }}
-[pscustomobject]@{{
-  state = "$($t.State)"
-  interval = $t.Triggers[0].Repetition.Interval
-  last_run = & $fmt $i.LastRunTime
-  next_run = & $fmt $i.NextRunTime
-  last_result = $i.LastTaskResult
-}} | ConvertTo-Json -Compress""")
-    info = json.loads(out or "null")
-    if info:
-        m = re.fullmatch(r"P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?", info.get("interval") or "")
-        info["interval_minutes"] = (int(m[1] or 0) * 1440 + int(m[2] or 0) * 60 + int(m[3] or 0)) if m else None
-    return info
-
-
 def schedule_action(data):
     action = data.get("action")
     if action == "install":
-        minutes = int(data.get("interval_minutes") or 30)
-        if not 5 <= minutes <= 1440:
-            raise ValueError("Interval must be between 5 and 1440 minutes")
-        _ps(f"& '{paths.CODE_DIR / 'install_task.ps1'}' -IntervalMinutes {minutes}")
-    elif action in ("enable", "disable"):
-        _ps(f"{action.title()}-ScheduledTask -TaskName '{TASK_NAME}' | Out-Null")
-    elif action == "remove":
-        _ps(f"Unregister-ScheduledTask -TaskName '{TASK_NAME}' -Confirm:$false")
-    else:
-        raise ValueError(f"Unknown action {action!r}")
-    return schedule_status()
+        return schedule.install(int(data.get("interval_minutes") or 720))
+    if action in ("enable", "disable", "remove"):
+        return {"enable": schedule.resume, "disable": schedule.pause, "remove": schedule.remove}[action]()
+    raise ValueError(f"Unknown action {action!r}")
 
 
 def read_log(lines=300):
@@ -359,7 +330,7 @@ GET_ROUTES = {
     "/api/jobs": list_jobs,
     "/api/config": load_config,
     "/api/run": runner.snapshot,
-    "/api/schedule": schedule_status,
+    "/api/schedule": schedule.status,
     "/api/log": read_log,
     "/api/company-status": company_status,
     "/api/linkedin-posts": lambda: session_source_status("linkedin_posts", paths.LINKEDIN_SESSION),
@@ -367,6 +338,7 @@ GET_ROUTES = {
     "/api/global-status": lambda: _meta("global"),
     "/api/catalog": get_catalog,
     "/api/ai": ai_status,
+    "/api/ping": lambda: {"app": APP_ID},
 }
 
 POST_ROUTES = {
@@ -418,6 +390,11 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:
             self._send(500, {"error": str(exc)})
 
+    def handle_one_request(self):
+        global last_request
+        last_request = time.monotonic()
+        super().handle_one_request()
+
     def do_GET(self):
         if not self._local_only():
             return self._send(403, {"error": "forbidden"})
@@ -446,13 +423,49 @@ class Handler(BaseHTTPRequestHandler):
         self._respond(POST_ROUTES[path], data)
 
 
+class AppServer(ThreadingHTTPServer):
+    # On Windows, address reuse lets a second program bind a port that is already taken.
+    allow_reuse_address = sys.platform != "win32"
+    daemon_threads = True
+
+
+def _already_running(port):
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/ping", timeout=2) as r:
+            return json.load(r).get("app") == APP_ID
+    except Exception:
+        return False
+
+
+def _stop_when_idle(server):
+    while True:
+        time.sleep(30)
+        idle = time.monotonic() - last_request > IDLE_MINUTES * 60
+        if idle and not runner.snapshot()["running"]:
+            return server.shutdown()
+
+
 def serve(port=8765, open_browser=True):
+    """Serve the app on the first free port from `port`, or open the copy that is already running."""
     store.db_connect().close()  # create or upgrade the database before the first request
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    url = f"http://127.0.0.1:{port}/"
-    print(f"Job Alert running at {url}  (Ctrl+C to stop)")
+    for p in range(port, port + 10):
+        if _already_running(p):
+            if open_browser:
+                webbrowser.open(f"http://127.0.0.1:{p}/")
+            return
+        try:
+            server = AppServer(("127.0.0.1", p), Handler)
+            break
+        except OSError:  # taken by another program
+            continue
+    else:
+        raise SystemExit(f"Ports {port}-{port + 9} are all in use")
+    url = f"http://127.0.0.1:{server.server_port}/"
+    print(f"Job Alert running at {url}  (Ctrl+C to stop; it stops by itself {IDLE_MINUTES} minutes "
+          "after its last browser tab closes)")
     if open_browser:
         webbrowser.open(url)
+    threading.Thread(target=_stop_when_idle, args=(server,), daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

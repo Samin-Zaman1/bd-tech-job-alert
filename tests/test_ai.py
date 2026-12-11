@@ -1,6 +1,6 @@
 """Tests for ai.py without calling the API: a stand-in `anthropic` module answers instead.
 
-    py test_ai.py
+    py -m unittest tests.test_ai
 """
 
 import json

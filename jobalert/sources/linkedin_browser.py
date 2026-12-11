@@ -38,10 +38,7 @@ SEARCH_URL = "https://www.linkedin.com/search/results/content/"
 LOGGED_IN = re.compile(r"linkedin\.com/(feed|in/|mynetwork|jobs|search|notifications|messaging)")
 BLOCKED = re.compile(r"/(login|authwall|checkpoint|uas/login)")
 
-DEFAULT_QUERIES = ["hiring SQA Bangladesh", "hiring SQA Dhaka", "hiring QA engineer Bangladesh",
-                   "hiring software tester Dhaka", "QA automation hiring Dhaka"]
-
-# A post must mention a place in Bangladesh, be hiring (not job-seeking), and name a QA role.
+# A post must mention a place in Bangladesh, be hiring (not job-seeking), and name one of your roles.
 BD_PLACE = re.compile(
     r"\b(bangladesh|dhaka|chatt?ogram|chittagong|sylhet|khulna|rajshahi|barishal|barisal|rangpur|mymensingh|"
     r"comilla|cumilla|gazipur|narayanganj|savar|mirpur|gulshan|banani|baridhara|uttara|dhanmondi|mohakhali|"
@@ -50,17 +47,19 @@ HIRING = re.compile(
     r"\b(hiring|we(?:'|’)?re looking|we are looking|looking for (?:an?|experienced|talented|skilled|passionate|dedicated)|"
     r"vacanc\w*|job opening|open position|join (?:our|the) team|send (?:your )?(?:cv|resume)|"
     r"(?:drop|share|submit) (?:your )?(?:updated )?(?:cv|resume)|career opportunit\w*|job circular|job post)\b", re.I)
-# Course and training ads ("SQA batch starts…") use the same words; drop them unless clearly hiring.
+# Course and training ads ("Python batch starts…") use the same words; drop them unless clearly hiring.
 TRAINING = re.compile(r"\b(courses?|training|batch|enrol\w*|admission|bootcamp|workshop|webinar|seminar|"
                       r"classes|class starts|free session|certification program|learn \w+ from)\b", re.I)
 CLEARLY_HIRING = re.compile(r"\b(hiring|vacanc\w*|job opening|open position|send (?:your )?(?:cv|resume)|salary)\b", re.I)
-# Signs a post is about software, so a factory or group that's hiring for its IT team still counts.
-SOFTWARE = re.compile(r"\b(software|test (?:cases?|plans?|scripts?)|automat\w+ test\w*|selenium|playwright|cypress|appium|"
-                      r"api testing|defects?|bugs?|cse|computer science|it department|web app\w*|mobile app\w*|sdlc|stlc)\b", re.I)
+# Signs a post is about software, so a factory or group that's hiring for its IT team still counts
+# (with each of your roles' own tech words, filters.roles[].software_text).
+SOFTWARE = re.compile(r"\b(software|developer|programm\w+|cse|computer science|it department|web app\w*|mobile app\w*|"
+                      r"sdlc|devops|cloud)\b", re.I)
 SEEKER = re.compile(
     r"(#?open ?to ?work|looking for (?:a |an |new )*(?:job|opportunit\w*|role|position|internship)|"
     r"seeking (?:a |an |new )*(?:job|opportunit\w*|role|position)|"
-    r"\bi(?: am|'m|’m) (?:an? )?(?:experienced |senior |junior |certified )?(?:sqa|qa|software|test)|"
+    r"\bi(?: am|'m|’m) (?:an? )?(?:experienced |senior |junior |certified |fresh )?[\w/.+#-]+ "
+    r"(?:engineer|developer|tester|designer|analyst|graduate)\b|"
     r"bd partner|partnership)", re.I)
 POSTED = re.compile(r"^(\d+)\s*(m|h|d|w|mo|yr)\b")
 UNITS = {"m": 60, "h": 3600, "d": 86400, "w": 604800, "mo": 2592000, "yr": 31536000}
@@ -179,7 +178,7 @@ def _body_lines(text):
 
 
 def _role_line(cfg, text, is_match):
-    """The first short, title-like line near the top of the post that names a QA role.
+    """The first short, title-like line near the top of the post that names one of your roles.
     Bullets and "Experience: …"-style lines are job descriptions, not the role being hired."""
     for line in _body_lines(text)[:30]:
         if len(line) > 110 or NOT_A_TITLE.match(line) or re.fullmatch(r"(#\w+\s*)+", line):
@@ -192,9 +191,15 @@ def _role_line(cfg, text, is_match):
     return ""
 
 
+def _about_software(cfg, text):
+    roles = cfg["filters"].get("roles") or [cfg["filters"]]
+    return bool(SOFTWARE.search(text) or any(r.get("software_text") and re.search(r["software_text"], text, re.I)
+                                             for r in roles))
+
+
 def parse_post(cfg, post, is_match):
-    """A job record for one post card, or None if it isn't a Bangladesh QA hiring post."""
-    text = unicodedata.normalize("NFKC", post["text"])  # 𝗦𝗤𝗔 → SQA
+    """A job record for one post card, or None if it isn't a Bangladesh hiring post for one of your roles."""
+    text = unicodedata.normalize("NFKC", post["text"])  # 𝗤𝗔 → QA
     text = text.replace("… more", "").strip()
     links = [_real_link(h) for h in post["links"]]
     profile = next((h for h in links if re.search(r"linkedin\.com/(in|company|showcase)/", h)), "")
@@ -202,7 +207,7 @@ def parse_post(cfg, post, is_match):
         return None
     if TRAINING.search(text) and not CLEARLY_HIRING.search(text):
         return None
-    if re.search(cfg["filters"]["exclude"], post["author"], re.I) and not SOFTWARE.search(text):
+    if re.search(cfg["filters"]["exclude"], post["author"], re.I) and not _about_software(cfg, text):
         return None  # e.g. a garments factory hiring "QA", unless it's for its software/IT team
     place = BD_PLACE.search(text) or BD_PLACE.search(profile)
     if not place:
@@ -239,7 +244,7 @@ def search_posts(cfg, is_match, log=print, raw=None):
     Pass a list as raw to also collect every post card seen (for tuning the parser offline)."""
     from playwright.sync_api import sync_playwright
     opts = cfg.get("linkedin_posts") or {}
-    queries = opts.get("queries") or DEFAULT_QUERIES
+    queries = opts.get("queries") or []
     if not PROFILE.exists():
         raise LoginRequired("Not logged in to LinkedIn yet")
     found, seen = [], set()
@@ -267,7 +272,7 @@ def search_posts(cfg, is_match, log=print, raw=None):
                         seen.add(job["id"])
                         found.append(job)
                         matched += 1
-                log(f"LinkedIn posts {query!r}: {len(posts)} posts, {matched} Bangladesh QA hiring posts")
+                log(f"LinkedIn posts {query!r}: {len(posts)} posts, {matched} Bangladesh hiring posts for your roles")
         finally:
             ctx.close()
     return found
@@ -344,7 +349,7 @@ def _read_cards(page, tries=3):
 
 def search_jobs(cfg, is_match, log=print, keywords=None):
     """Run this run's keyword searches for jobs in Bangladesh posted within linkedin.posted_within_seconds,
-    up to linkedin_jobs.pages pages of 25 each, and return the QA jobs your filters accept.
+    up to linkedin_jobs.pages pages of 25 each, and return the jobs your filters accept.
     Raises LoginRequired if LinkedIn asks for a login or shows a security check."""
     from playwright.sync_api import sync_playwright
     opts = cfg.get("linkedin_jobs") or {}
@@ -385,7 +390,7 @@ def search_jobs(cfg, is_match, log=print, keywords=None):
                             matched += 1
                     if len(new_ids) < 15:  # a short page is the last one
                         break
-                log(f"LinkedIn jobs {kw!r}: {len(ids)} results, {matched} QA jobs not found by an earlier search"
+                log(f"LinkedIn jobs {kw!r}: {len(ids)} results, {matched} matching jobs not found by an earlier search"
                     + (f", {unread} cards couldn't be read" if unread else ""))
         finally:
             ctx.close()

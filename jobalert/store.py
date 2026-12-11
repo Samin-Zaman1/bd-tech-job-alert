@@ -22,7 +22,7 @@ def db_connect():
             location TEXT, url TEXT, posted TEXT, deadline TEXT, salary TEXT,
             experience TEXT, first_seen TEXT, last_seen TEXT
         )""")
-    # Columns managed from the web UI (app.py); added to older databases on demand.
+    # Columns managed from the web app; added to older databases on demand.
     cols = {r["name"] for r in con.execute("PRAGMA table_info(jobs)")}
     if "status" not in cols:
         con.execute("ALTER TABLE jobs ADD COLUMN status TEXT NOT NULL DEFAULT 'new'")

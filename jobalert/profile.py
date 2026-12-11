@@ -43,7 +43,7 @@ TITLE_SKILLS = {
 # Caps keep each site's share of a check small: Bdjobs and skill.jobs search once per keyword,
 # and LinkedIn's combined search is one URL.
 CAPS = {"search_keywords": 30, "linkedin_combined": 25, "linkedin_extra": 15, "linkedin_jobs": 30,
-        "short": 10, "posts": 15, "remote": 30, "remote_broad": 8}
+        "short": 10, "posts": 15, "remote": 30, "remote_broad": 8, "jobicy": 12}
 
 
 @lru_cache(maxsize=None)
@@ -187,6 +187,7 @@ def build_config(profile, base):
     g["himalayas"]["worldwide_queries"] = broad[:CAPS["remote_broad"]]
     g.setdefault("workable", {})["queries"] = _interleave([short, broad], CAPS["remote_broad"] + 4)
     g["workable"]["worldwide_queries"] = broad[:CAPS["remote_broad"]]
+    g.setdefault("jobicy", {})["tags"] = remote[:CAPS["jobicy"]]
     cfg.setdefault("sources", {})["global"] = bool(profile.get("remote", True))
     co = cfg.setdefault("companies", {})
     co["list"] = company_list(co.get("list") or [], co.get("removed") or [], remote=bool(profile.get("remote", True)))

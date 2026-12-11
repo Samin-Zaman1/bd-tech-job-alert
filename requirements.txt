@@ -1,5 +1,5 @@
 # The tool runs on Python's standard library alone. Each package below is optional and turns on one thing:
 #   py -m pip install -r requirements.txt
 pypdf          # read PDF CVs (Word .docx and .txt CVs need nothing)
-playwright     # logged-in LinkedIn and Jobgether searches; then run: py -m playwright install chromium
+playwright     # logged-in LinkedIn and Jobgether searches (they drive your installed Google Chrome)
 anthropic      # optional AI suggestions from your CV (needs a Claude API key)
