@@ -35,8 +35,8 @@ Double-click `ui.cmd` (or run `py -m jobalert ui`) to open http://127.0.0.1:8765
   - **Global remote** holds only jobs you can apply to from Bangladesh, and shows who can apply to each ("Worldwide", "APAC"…). Both boards also filter by experience asked: **Fresher – 1 year**, **2 – 3 years**, **4+ years** or **Experience not stated**. Jobs whose posting doesn't say who can apply show "Who can apply: not stated" and count as open.
   - **Archive:** tick jobs (or "select all shown") and click **Archive** to remove them from your lists. Archived jobs keep their status and notes, stay in the **Archive** tab, don't alert again, and can be restored.
   - **Delete forever:** from the Archive. Deleted jobs' IDs are remembered in `jobs.db`, so a posting that's still online won't come back as new.
-- **Profile**: what you're looking for. Add your CV (optional: PDF, Word or text, read on your computer and never stored) to fill in your skills, years and level; pick your roles (16 tech roles, from SQA and Frontend to DevOps, Data and UI/UX), cities and industries; see the search it builds; save. Saving rebuilds the keywords for every site, the title filters, the fit score and the LinkedIn searches; notifications, companies and logins are kept. With the optional Claude API key (Settings → AI suggestions), Claude also reads the CV and suggests roles, skills and job titles; you pick which to add.
-- **Companies**: add, edit, pause or remove company careers pages, and **Test** one to see every posting it finds and which ones match your filters.
+- **Profile**: what you're looking for. Add your CV (optional: PDF, Word or text, read on your computer and never stored) to fill in your skills, years and level; pick your roles (16 tech roles, from SQA and Frontend to DevOps, Data and UI/UX), cities and industries; see the search it builds; save. Saving rebuilds the keywords for every site, the title filters, the fit score and the LinkedIn searches, and adds the shared company list (below); notifications, your own companies and logins are kept. With the optional Claude API key (Settings → AI suggestions), Claude also reads the CV and suggests roles, skills and job titles; you pick which to add.
+- **Companies**: type a company's name or website and **Find** looks up its careers page: the hiring systems it may use (Lever, Greenhouse, Ashby, SmartRecruiters, Recruitee, easy.jobs) and the careers links on its site, each checked by reading its postings. Add a find with one click. Edit, pause or remove any company, and **Test** one to see every posting it finds and which ones match your filters.
 - **Settings**: edit keywords, sources, filters (with a live "would this title be kept?" tester) and notification channels, then send a test notification.
 - **Schedule & log**: install, pause, resume or remove the background task, change how often it runs, and read the log.
 
@@ -52,6 +52,7 @@ Double-click `ui.cmd` (or run `py -m jobalert ui`) to open http://127.0.0.1:8765
 | `py -m jobalert test` | Send a test notification through every enabled channel |
 | `py -m jobalert.cv MyCV.pdf` | Show what your CV shows: skills, years, level, roles that fit |
 | `py -m jobalert.profile --roles frontend backend --level mid --skills react laravel` | Print the search a profile would build, without saving |
+| `py -m jobalert.sources.discover "Brain Station 23"` | Find a company's careers page from its name or website, with its current postings |
 | `py -m jobalert.sources.jobgether --login` / `--status` / `--search` | Log in to Jobgether, check the session, or print your matches |
 | `py -m unittest discover -s tests` | Run the tests |
 | `.\install_task.ps1 [-IntervalMinutes 30] [-FirstRun "09:00"]` | (Re)register the scheduled task; currently `-IntervalMinutes 720 -FirstRun "09:00"` = 9 AM and 9 PM daily |
@@ -106,12 +107,12 @@ Jobgether's [matches page](https://jobgether.com/talent/matches) lists the jobs 
 - If the session expires, the search stops, you get one desktop notification, and Settings says what to do. The cookie and `jobgether_session/` both give access to your Jobgether account; don't share or commit them.
 
 ## Company careers pages
-`config.json → companies.list` holds careers pages that are checked directly, each at most once every `check_every_hours` (default 6), however often the scheduled task runs. Each entry has a `type`:
+`config.json → companies.list` holds careers pages that are checked directly. Saving your profile fills it with the **shared list** in `jobalert/catalog/companies.json`, about 45 Bangladesh tech employers plus remote-first companies (those only when you want remote jobs), marked "Shared list" in the app. Saving again refreshes the shared entries and keeps the ones you paused; a shared company you remove stays out (`companies.removed`). Companies you add yourself are never changed. Each page is checked at most once every `check_every_hours` (default 6), however often the scheduled task runs. Each entry has a `type`:
 - `easyjobs`, `lever`, `greenhouse`, `ashby`, `recruitee`, `smartrecruiters`: read from the hiring system's public job feed (reliable). Recruitee also works on a company's own career domain (set `type` yourself there).
 - `bjit`: BJIT's own job API.
 - `html`: any other careers page. It's scanned for links to individual postings (`/job/…`, `/careers/…`, `/openings/…`). Pages that only load jobs with JavaScript show nothing; the Test button in the UI tells you.
 
-Add `"location": "Dhaka|Bangladesh"` to keep only the Bangladesh roles of a multinational company. Add `"board": "global"` (Edit → Board in the UI) for a remote-first company: its roles go to the **Global remote** board, labelled with who can apply from the posting's location (only roles open to Bangladesh are kept). The list includes remote-first companies set up this way (Canonical, GitLab, Wikimedia, OKX, Bybit, Binance, Supabase, PostHog, Zapier, Toptal and others). Big employers' QA roles are mostly tied to one office or country, so these add few jobs; the remote boards above find most of them. Robots.txt is respected for `html` pages. Postings from company pages count as software companies, so a vague title like "QA Executive" is kept there.
+Add `"location": "Dhaka|Bangladesh"` to keep only the Bangladesh roles of a multinational company. Add `"board": "global"` (Edit → Board in the UI) for a remote-first company: its roles go to the **Global remote** board, labelled with who can apply from the posting's location (only roles open to Bangladesh are kept). The shared list includes remote-first companies set up this way (Canonical, GitLab, Wikimedia, OKX, Bybit, Binance, Supabase, PostHog, Zapier, Toptal and others). Big employers' roles are mostly tied to one office or country, so these add few jobs; the remote boards above find most of them. Robots.txt is respected for `html` pages. Postings from company pages count as software companies, so a vague title like "QA Executive" is kept there.
 
 ## Phone alerts via Telegram
 1. In Telegram, message **@BotFather** → `/newbot` → copy the bot token.
@@ -138,11 +139,13 @@ After editing the filters or `jobalert/catalog/roles.json`, run `py -m unittest 
 | Path | What's in it |
 |---|---|
 | `jobalert/cli.py`, `check.py` | The command line, and one check: every source, filtered, saved stage by stage, then alerts |
-| `jobalert/sources/` | Where jobs come from: `bangladesh.py` (Bdjobs, skill.jobs, NextJobz), `linkedin.py` (public search), `remote.py` (Global board), `companies.py` (careers pages and hiring systems), `linkedin_browser.py` / `jobgether.py` / `session.py` (logged-in sources) |
+| `jobalert/sources/` | Where jobs come from: `bangladesh.py` (Bdjobs, skill.jobs, NextJobz), `linkedin.py` (public search), `remote.py` (Global board), `companies.py` (careers pages and hiring systems), `discover.py` (finding a company's careers page), `linkedin_browser.py` / `jobgether.py` / `session.py` (logged-in sources) |
 | `jobalert/matching.py` | Which jobs you want: title filters per role, experience asked, fit score |
 | `jobalert/dedupe.py`, `store.py` | One job tracked once across sources; the SQLite store |
-| `jobalert/profile.py`, `catalog/` | Builds your search from your profile; roles, skills, industries and levels as data |
+| `jobalert/profile.py`, `catalog/` | Builds your search from your profile; roles, skills, industries, levels and the shared company list as data |
 | `jobalert/cv.py`, `ai.py` | Reading a CV; optional Claude suggestions |
 | `jobalert/server.py`, `web/ui.html` | The local web app |
 | `jobalert/notify.py`, `config.py`, `paths.py`, `net.py`, `text.py`, `salary.py` | Alerts and the report; settings; file locations; HTTP; parsing helpers |
 | `tests/` | `py -m unittest discover -s tests` |
+
+To add a company to the shared list or a new role, see [CONTRIBUTING.md](CONTRIBUTING.md).

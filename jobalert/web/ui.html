@@ -274,7 +274,9 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
 .profile-actions .hint { color: var(--muted); font-size: 13px; margin-right: auto; }
 
 /* ---------- Companies ---------- */
-.add-row { display: grid; grid-template-columns: 1.6fr 1fr auto; gap: 10px; }
+.find-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.found-co { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+.found-co:first-child { border-top: 0; }
 .co { padding: 14px 16px; border-top: 1px solid var(--border); display: grid; grid-template-columns: auto 1fr auto; gap: 6px 14px; align-items: center; }
 .co:first-child { border-top: 0; }
 .co.off .co-main { opacity: .5; }
@@ -297,7 +299,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
 .pill.dropped { background: var(--surface); color: var(--faint); }
 .pill.type { background: var(--violet-soft); color: var(--violet); font-weight: 500; }
 @media (max-width: 760px) {
-  .add-row, .co-edit { grid-template-columns: 1fr; }
+  .co-edit { grid-template-columns: 1fr; }
   .co { grid-template-columns: auto 1fr; }
   .co-actions { grid-column: 1 / -1; }
 }
@@ -513,14 +515,13 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
     </div>
 
     <div class="card">
-      <div class="card-head"><h2>Add a company</h2><p>Paste its careers page. Lever, Greenhouse, Ashby and easy.jobs links are read through their job feeds; anything else is scanned for links to job postings.</p></div>
+      <div class="card-head"><h2>Add a company</h2><p>Type its name or website and the careers page is found for you: a hiring system with a job feed (Lever, Greenhouse, Ashby, SmartRecruiters, Recruitee, easy.jobs) when it has one, otherwise its own careers page. Or paste the careers page itself.</p></div>
       <div class="card-body">
-        <div class="add-row">
-          <input type="text" id="newUrl" placeholder="https://company.com/careers">
-          <input type="text" id="newName" placeholder="Company name">
-          <button class="btn primary" id="addCo">Add</button>
+        <div class="find-row">
+          <input type="text" id="coQuery" placeholder="Company name, website or careers page">
+          <button class="btn primary" id="coFind" type="button">Find</button>
         </div>
-        <div class="hint" id="newHint"></div>
+        <div id="coFound"></div>
       </div>
     </div>
 
@@ -1588,7 +1589,7 @@ function renderCompanies() {
     return `<div class="co ${on ? "" : "off"}" data-i="${i}">
       <label class="switch" title="${on ? "Pause" : "Resume"} checking"><input type="checkbox" data-co="toggle" ${on ? "checked" : ""}><span></span></label>
       <div class="co-main">
-        <div class="co-name">${esc(c.name)}<span class="pill type">${esc(CO_TYPES[c.type] || c.type)}</span>${c.location ? `<span class="pill src">Only ${esc(c.location)}</span>` : ""}${c.board === "global" ? `<span class="pill open">Global remote</span>` : ""}</div>
+        <div class="co-name">${esc(c.name)}<span class="pill type">${esc(CO_TYPES[c.type] || c.type)}</span>${c.location ? `<span class="pill src">Only ${esc(c.location)}</span>` : ""}${c.board === "global" ? `<span class="pill open">Global remote</span>` : ""}${c.directory ? `<span class="pill src" title="From the shared company list (catalog/companies.json)">Shared list</span>` : ""}</div>
         <a class="co-url" href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url)}</a>
         <div class="co-status">${status}</div>
       </div>
@@ -1643,6 +1644,7 @@ $("#coList").addEventListener("click", e => {
   if (act === "cancel") { delete coPanel[c.name]; return renderCompanies(); }
   if (act === "remove") {
     if (!confirm(`Stop checking ${c.name}? Jobs already found stay in your list.`)) return;
+    if (c.directory) cfg.companies.removed = [...(cfg.companies.removed || []), c.name];  // not re-added on rebuild
     list.splice(+row.dataset.i, 1); return coChanged();
   }
   if (act === "apply") {
@@ -1651,6 +1653,7 @@ $("#coList").addEventListener("click", e => {
     if (v("name").toLowerCase() !== c.name.toLowerCase() && list.some(x => x.name.toLowerCase() === v("name").toLowerCase())) return toast("Another company already has that name.", "err");
     delete coPanel[c.name];
     Object.assign(c, { name: v("name"), url: v("url"), type: v("type") });
+    delete c.directory;  // edited: it's yours now, and a rebuild keeps your version
     if (v("location")) c.location = v("location"); else delete c.location;
     if (v("board")) c.board = v("board"); else delete c.board;
     coChanged();
@@ -1662,27 +1665,53 @@ $("#coList").addEventListener("change", e => {
   coChanged();
 });
 
-$("#newUrl").addEventListener("input", () => {
-  const t = detectType($("#newUrl").value.trim());
-  $("#newHint").textContent = !t ? "" : t === "html"
-    ? "Will scan this page for links to job postings."
-    : `Detected ${CO_TYPES[t]} — jobs will be read from its feed.`;
-});
-$("#addCo").onclick = () => {
-  const url = $("#newUrl").value.trim(), type = detectType(url);
-  if (!type || !/^https?:\/\/\S+\.\S+/.test(url)) return toast("Paste the full careers page URL, starting with https://", "err");
-  let name = $("#newName").value.trim();
-  if (!name) { const h = new URL(url).hostname.replace(/^(www|careers?|jobs)\./, "").split(".")[0]; name = h[0].toUpperCase() + h.slice(1); }
-  if (coList().some(c => c.name.toLowerCase() === name.toLowerCase())) return toast(`${name} is already in the list.`, "err");
+let coFound = [];
+const samePage = (a, b) => a.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") === b.toLowerCase().replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+const nameFromUrl = url => { const h = new URL(url).hostname.replace(/^(www|careers?|jobs)\./, "").split(".")[0]; return h[0].toUpperCase() + h.slice(1); };
+
+function addCompany({ name, url, type }) {
+  const dup = coList().find(c => c.name.toLowerCase() === name.toLowerCase() || samePage(c.url, url));
+  if (dup) return toast(`${dup.name} is already in the list.`, "err");
   cfg.companies ??= { check_every_hours: 6, list: [] };
   cfg.companies.list ??= [];
-  const c = { name, url, type, enabled: true };
-  cfg.companies.list.unshift(c);
-  $("#newUrl").value = $("#newName").value = $("#newHint").textContent = "";
+  cfg.companies.list.unshift({ name, url, type, enabled: true });
+  cfg.companies.removed = (cfg.companies.removed || []).filter(n => n.toLowerCase() !== name.toLowerCase());
+  coFound = []; $("#coFound").innerHTML = ""; $("#coQuery").value = "";
   coChanged();
-  testCompany(c);
-};
-["#newUrl", "#newName"].forEach(s => $(s).addEventListener("keydown", e => { if (e.key === "Enter") $("#addCo").click(); }));
+  toast(`${name} added. Save to keep it.`, "ok");
+}
+
+async function findCompany() {
+  const q = $("#coQuery").value.trim(); if (!q) return;
+  $("#coFind").disabled = true;
+  $("#coFound").innerHTML = '<div class="hint">Looking for its careers page… this can take up to a minute.</div>';
+  try { coFound = (await api("/api/company-find", { query: q })).found; }
+  catch (e) { coFound = []; $("#coFound").innerHTML = `<div class="re-error">${esc(e.message)}</div>`; return; }
+  finally { $("#coFind").disabled = false; }
+  const pasted = /^https?:\/\/\S+\.\S+/.test(q);
+  $("#coFound").innerHTML = coFound.length ? coFound.map((f, i) => `
+    <div class="found-co">
+      <div>
+        <div class="co-name">${esc(f.name)}<span class="pill type">${esc(CO_TYPES[f.type] || f.type)}</span></div>
+        <a class="co-url" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.url)}</a>
+        <div class="co-status">${f.jobs} posting${f.jobs === 1 ? "" : "s"} now${f.titles.length ? ": " + esc(f.titles.join(" · ")) : ""}</div>
+      </div>
+      <button class="btn" type="button" data-add="${i}">Add</button>
+    </div>`).join("")
+    : `<div class="hint">No careers page with a job feed or postings found. ${pasted
+        ? `<button class="btn" type="button" data-add-pasted>Add this page anyway</button>`
+        : "Try the company's website, or paste its careers page."}</div>`;
+}
+$("#coFind").onclick = findCompany;
+$("#coQuery").addEventListener("keydown", e => { if (e.key === "Enter") findCompany(); });
+$("#coFound").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if ("add" in b.dataset) addCompany(coFound[+b.dataset.add]);
+  else if ("addPasted" in b.dataset) {
+    const url = $("#coQuery").value.trim();
+    addCompany({ name: nameFromUrl(url), url, type: detectType(url) });
+  }
+});
 
 /* ------------------------------------------------------------------ */
 /* Schedule & log                                                      */
@@ -1856,6 +1885,7 @@ async function renderPreview() {
     <div><div class="k">Looking for</div>${esc(r.roles.join(", "))} · jobs asking up to ${r.max_years >= 99 ? "any number of" : r.max_years} years</div>
     <div><div class="k">Job-board keywords (${r.search_keywords.length})</div>${tags(r.search_keywords)}</div>
     <div><div class="k">LinkedIn hiring-post searches</div>${tags(r.post_queries.slice(0, 8))}</div>
+    <div><div class="k">Company careers pages</div>${r.companies} checked directly (see Companies)</div>
     <div><div class="k">Fit score</div><div class="tags">${r.fit.map(t =>
       `<span class="tag ${t.weight > 0 ? "plus" : "minus"}">${esc(t.label)} ${t.weight > 0 ? "+" : ""}${t.weight}</span>`).join("")}</div></div>`;
 }

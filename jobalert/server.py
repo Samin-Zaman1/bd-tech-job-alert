@@ -20,6 +20,7 @@ from jobalert.config import load_config, save_config, validate_company
 from jobalert.dedupe import dup_key
 from jobalert.matching import experience_band, explain_match, is_match
 from jobalert.salary import salary_usd
+from jobalert.sources import discover
 from jobalert.sources.companies import fetch_company, global_company_jobs
 
 TASK_NAME = "SQA Job Alert"  # the Windows scheduled task (install_task.ps1)
@@ -209,6 +210,11 @@ def test_company(data):
     return {"error": "", "jobs": sorted(jobs, key=lambda j: not j["kept"])}
 
 
+def find_company(data):
+    """Careers pages for a company name or website, each checked (see sources/discover.py)."""
+    return {"found": discover.find(str(data.get("query") or ""))}
+
+
 def test_filter(data):
     job = {"title": data.get("title", ""), "company": data.get("company", ""), "category": data.get("category")}
     kept, reason = explain_match(data["config"], job)
@@ -255,10 +261,7 @@ def read_cv(data):
 
 def _built(data):
     p = {**profile.default_profile(), **(data.get("profile") or {})}
-    try:
-        return profile.build_config(p, load_config())
-    except ValueError as exc:
-        raise ValueError(str(exc))
+    return profile.build_config(p, load_config())
 
 
 def preview_profile(data):
@@ -266,7 +269,8 @@ def preview_profile(data):
     cfg = _built(data)
     return {"summary": profile.summary(cfg), "search_keywords": cfg["search_keywords"],
             "post_queries": cfg["linkedin_posts"]["queries"], "fit": cfg["fit"]["terms"],
-            "roles": [r["name"] for r in cfg["filters"]["roles"]], "max_years": cfg["filters"]["max_years"]}
+            "roles": [r["name"] for r in cfg["filters"]["roles"]], "max_years": cfg["filters"]["max_years"],
+            "companies": sum(c.get("enabled", True) for c in cfg["companies"]["list"])}
 
 
 def save_profile(data):
@@ -372,6 +376,7 @@ POST_ROUTES = {
     "/api/config": put_config,
     "/api/filter-test": test_filter,
     "/api/company-test": test_company,
+    "/api/company-find": find_company,
     "/api/schedule": schedule_action,
     "/api/cv": read_cv,
     "/api/profile/preview": preview_profile,

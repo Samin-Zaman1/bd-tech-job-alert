@@ -48,11 +48,13 @@ CAPS = {"search_keywords": 30, "linkedin_combined": 25, "linkedin_extra": 15, "l
 
 @lru_cache(maxsize=None)
 def catalog():
-    """{"roles": {id: role}, "skills": {id: skill}, "industries": {id: industry}, "common": {...}}"""
+    """{"roles": {id: role}, "skills": {id: skill}, "industries": {id: industry}, "companies": [...],
+    "common": {...}}"""
     load = lambda name: json.loads((CATALOG / name).read_text(encoding="utf-8"))
     return {"roles": {r["id"]: r for r in load("roles.json")["roles"]},
             "skills": {s["id"]: s for s in load("skills.json")["skills"]},
             "industries": {i["id"]: i for i in load("industries.json")["industries"]},
+            "companies": load("companies.json")["companies"],
             "common": load("common.json")}
 
 
@@ -186,7 +188,27 @@ def build_config(profile, base):
     g.setdefault("workable", {})["queries"] = _interleave([short, broad], CAPS["remote_broad"] + 4)
     g["workable"]["worldwide_queries"] = broad[:CAPS["remote_broad"]]
     cfg.setdefault("sources", {})["global"] = bool(profile.get("remote", True))
+    co = cfg.setdefault("companies", {})
+    co["list"] = company_list(co.get("list") or [], co.get("removed") or [], remote=bool(profile.get("remote", True)))
     return cfg
+
+
+def company_list(current, removed=(), remote=True):
+    """Your company list with the shared directory (catalog/companies.json) merged in. Companies you
+    added yourself are kept as they are. Directory companies are refreshed from the directory (marked
+    "directory": true), keeping whether you paused them; ones you removed (companies.removed) stay out,
+    and international ones (board "global") come only with remote jobs on. A directory company already
+    in your list under its name or page is yours, and isn't added twice."""
+    key = lambda name: re.sub(r"[^a-z0-9]+", "", name.lower())
+    page = lambda url: url.lower().split("://")[-1].removeprefix("www.").rstrip("/")
+    own = [c for c in current if not c.get("directory")]
+    paused = {key(c["name"]) for c in current if c.get("directory") and c.get("enabled") is False}
+    skip = {key(n) for n in removed} | {key(c["name"]) for c in own}
+    own_pages = {page(c["url"]) for c in own}
+    added = [{**c, "enabled": key(c["name"]) not in paused, "directory": True}
+             for c in catalog()["companies"]
+             if key(c["name"]) not in skip and page(c["url"]) not in own_pages and (remote or c.get("board") != "global")]
+    return own + added
 
 
 def summary(cfg):

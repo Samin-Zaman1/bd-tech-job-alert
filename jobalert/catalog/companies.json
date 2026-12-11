@@ -1,0 +1,351 @@
+{
+  "_help": "Companies whose careers pages are checked for everyone (Profile -> save adds them to your list; remove one there and it stays removed). name, url, type: how the page is read (html, easyjobs, lever, greenhouse, ashby, recruitee, smartrecruiters, bjit); optional location: a regex keeping only roles there; optional board: \"global\" for international companies hiring remotely, added only when you search remote jobs. See CONTRIBUTING.md to add one.",
+  "companies": [
+    {
+      "name": "6sense Technologies",
+      "url": "https://6sensehq.com/career",
+      "type": "html"
+    },
+    {
+      "name": "Appstick",
+      "url": "https://appstick.com.bd/career",
+      "type": "html"
+    },
+    {
+      "name": "Bangladesh Software Solution",
+      "url": "https://bssoln.com/careers/",
+      "type": "html"
+    },
+    {
+      "name": "Bdtask",
+      "url": "https://www.bdtask.com/career.php",
+      "type": "html"
+    },
+    {
+      "name": "BJIT",
+      "url": "https://bjitgroup.com/career",
+      "type": "bjit"
+    },
+    {
+      "name": "Brac IT Services (biTS)",
+      "url": "https://www.bracits.com/career/",
+      "type": "html"
+    },
+    {
+      "name": "Brain Station 23",
+      "url": "https://brainstation-23.easy.jobs/",
+      "type": "easyjobs"
+    },
+    {
+      "name": "Cefalo",
+      "url": "https://career.cefalo.com/",
+      "type": "html"
+    },
+    {
+      "name": "Dream71",
+      "url": "https://dream71.com/career",
+      "type": "html"
+    },
+    {
+      "name": "DSi (Dynamic Solution Innovators)",
+      "url": "https://app.hrythmic.com/recruit/openings/company/dsinnovators/",
+      "type": "html"
+    },
+    {
+      "name": "Echologyx",
+      "url": "https://careers.echologyx.com/",
+      "type": "html"
+    },
+    {
+      "name": "Field Nation",
+      "url": "https://jobs.lever.co/fieldnation",
+      "type": "lever",
+      "location": "Dhaka|Bangladesh"
+    },
+    {
+      "name": "Giga Tech Limited",
+      "url": "https://gigatechltd.com/career/",
+      "type": "html"
+    },
+    {
+      "name": "Gigalogy",
+      "url": "https://jobs.smartrecruiters.com/GigalogyInc",
+      "type": "smartrecruiters",
+      "location": "Dhaka|BD"
+    },
+    {
+      "name": "HawarIT",
+      "url": "https://www.hawarit.com/career-at-hawarit/",
+      "type": "html"
+    },
+    {
+      "name": "Inument",
+      "url": "https://inument.com/careers/",
+      "type": "html"
+    },
+    {
+      "name": "Invento Software Limited",
+      "url": "https://invento.com.bd/career/",
+      "type": "html"
+    },
+    {
+      "name": "IXORA Solution",
+      "url": "https://ixorasolution.com/career/",
+      "type": "html"
+    },
+    {
+      "name": "Kaz Software",
+      "url": "https://www.kaz.com.bd/company/career",
+      "type": "html"
+    },
+    {
+      "name": "Kolpolok",
+      "url": "https://kolpolok.com/career/",
+      "type": "html"
+    },
+    {
+      "name": "LightCastle Partners",
+      "url": "https://lightcastlepartners.com/careers/",
+      "type": "html"
+    },
+    {
+      "name": "Markopolo AI",
+      "url": "https://www.markopolo.ai/careers",
+      "type": "html"
+    },
+    {
+      "name": "Mediusware",
+      "url": "https://www.mediusware.com/career",
+      "type": "html"
+    },
+    {
+      "name": "Mevrik Ltd.",
+      "url": "https://www.mevrik.com/career",
+      "type": "html"
+    },
+    {
+      "name": "mPower Social Enterprises Limited",
+      "url": "https://mpower-social.com/career/",
+      "type": "html"
+    },
+    {
+      "name": "Namespace IT",
+      "url": "https://namespaceit.com/career/current_job_opening",
+      "type": "html"
+    },
+    {
+      "name": "Next Ventures",
+      "url": "https://career.nextventures.io/",
+      "type": "recruitee"
+    },
+    {
+      "name": "Nogor Solutions Limited",
+      "url": "https://nogorsolutions.com/career",
+      "type": "html"
+    },
+    {
+      "name": "Ollyo",
+      "url": "https://ollyo.com/careers/",
+      "type": "html"
+    },
+    {
+      "name": "Onecodesoft",
+      "url": "https://onecodesoft.com/career",
+      "type": "html"
+    },
+    {
+      "name": "Optimizely",
+      "url": "https://careers.optimizely.com/search/?q=&locationsearch=Dhaka",
+      "type": "html"
+    },
+    {
+      "name": "Polygon Technology",
+      "url": "https://jobs.smartrecruiters.com/PolygonTechnology",
+      "type": "smartrecruiters"
+    },
+    {
+      "name": "Portonics",
+      "url": "https://jobs.smartrecruiters.com/PortonicsLimited",
+      "type": "smartrecruiters"
+    },
+    {
+      "name": "Pridesys IT",
+      "url": "https://pridesys.com/careers",
+      "type": "html"
+    },
+    {
+      "name": "Retina Soft",
+      "url": "https://retinasoft.com.bd/career",
+      "type": "html"
+    },
+    {
+      "name": "Riseup Labs",
+      "url": "https://careers-page.com/riseup-labs",
+      "type": "html"
+    },
+    {
+      "name": "SouthTech",
+      "url": "https://career.southtechgroup.com/",
+      "type": "html"
+    },
+    {
+      "name": "SovWare",
+      "url": "https://sovware.com/career/",
+      "type": "html"
+    },
+    {
+      "name": "Technext Limited",
+      "url": "https://technext.it/careers/",
+      "type": "html"
+    },
+    {
+      "name": "TechnoVista Limited",
+      "url": "https://technovista.com.bd/career/",
+      "type": "html"
+    },
+    {
+      "name": "Vivasoft",
+      "url": "https://vivasoftltd.com/career/",
+      "type": "html"
+    },
+    {
+      "name": "Workspace InfoTech Limited",
+      "url": "https://www.workspaceit.com/career/",
+      "type": "html"
+    },
+    {
+      "name": "WPCommerz",
+      "url": "https://wpcommerz.com/career",
+      "type": "html"
+    },
+    {
+      "name": "WPDeveloper",
+      "url": "https://wpdeveloper.com/jobs/",
+      "type": "html"
+    },
+    {
+      "name": "Xpeed Studio (Roxnor)",
+      "url": "https://roxnor.com/career/",
+      "type": "html"
+    },
+    {
+      "name": "Zaynax Limited",
+      "url": "http://www.zaynax.com/careers",
+      "type": "html"
+    },
+    {
+      "name": "Alchemy",
+      "url": "https://jobs.ashbyhq.com/alchemy",
+      "type": "ashby",
+      "board": "global"
+    },
+    {
+      "name": "Binance",
+      "url": "https://job-boards.greenhouse.io/binance",
+      "type": "greenhouse",
+      "board": "global"
+    },
+    {
+      "name": "Binance (Lever)",
+      "url": "https://jobs.lever.co/binance",
+      "type": "lever",
+      "board": "global"
+    },
+    {
+      "name": "Brave",
+      "url": "https://job-boards.greenhouse.io/brave",
+      "type": "greenhouse",
+      "board": "global"
+    },
+    {
+      "name": "Buffer",
+      "url": "https://jobs.ashbyhq.com/buffer",
+      "type": "ashby",
+      "board": "global"
+    },
+    {
+      "name": "Bybit",
+      "url": "https://job-boards.greenhouse.io/bybit",
+      "type": "greenhouse",
+      "board": "global"
+    },
+    {
+      "name": "Canonical",
+      "url": "https://job-boards.greenhouse.io/canonical",
+      "type": "greenhouse",
+      "board": "global"
+    },
+    {
+      "name": "ClickUp",
+      "url": "https://jobs.ashbyhq.com/clickup",
+      "type": "ashby",
+      "board": "global"
+    },
+    {
+      "name": "GitLab",
+      "url": "https://job-boards.greenhouse.io/gitlab",
+      "type": "greenhouse",
+      "board": "global"
+    },
+    {
+      "name": "Nethermind",
+      "url": "https://jobs.ashbyhq.com/nethermind",
+      "type": "ashby",
+      "board": "global"
+    },
+    {
+      "name": "OKX",
+      "url": "https://job-boards.greenhouse.io/okx",
+      "type": "greenhouse",
+      "board": "global"
+    },
+    {
+      "name": "Parity Technologies",
+      "url": "https://jobs.ashbyhq.com/parity",
+      "type": "ashby",
+      "board": "global"
+    },
+    {
+      "name": "Phantom",
+      "url": "https://jobs.ashbyhq.com/phantom",
+      "type": "ashby",
+      "board": "global"
+    },
+    {
+      "name": "PostHog",
+      "url": "https://jobs.ashbyhq.com/posthog",
+      "type": "ashby",
+      "board": "global"
+    },
+    {
+      "name": "Railway",
+      "url": "https://jobs.ashbyhq.com/railway",
+      "type": "ashby",
+      "board": "global"
+    },
+    {
+      "name": "Supabase",
+      "url": "https://jobs.ashbyhq.com/supabase",
+      "type": "ashby",
+      "board": "global"
+    },
+    {
+      "name": "Toptal",
+      "url": "https://jobs.lever.co/toptal",
+      "type": "lever",
+      "board": "global"
+    },
+    {
+      "name": "Wikimedia Foundation",
+      "url": "https://job-boards.greenhouse.io/wikimedia",
+      "type": "greenhouse",
+      "board": "global"
+    },
+    {
+      "name": "Zapier",
+      "url": "https://jobs.ashbyhq.com/zapier",
+      "type": "ashby",
+      "board": "global"
+    }
+  ]
+}

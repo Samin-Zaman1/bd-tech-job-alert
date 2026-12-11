@@ -311,7 +311,8 @@ class ProfileBuilder(unittest.TestCase):
         base = EXAMPLE
         cfg = self.build(roles=["frontend"])
         self.assertEqual(cfg["notify"], base["notify"])
-        self.assertEqual(cfg["companies"], base["companies"])
+        for key in ("check_every_hours", "delay_seconds", "removed"):
+            self.assertEqual(cfg["companies"][key], base["companies"][key])
         self.assertEqual(cfg["profile"]["roles"], ["frontend"])
 
     def test_needs_a_role(self):
