@@ -1,5 +1,6 @@
 # Your settings and secrets (Telegram token, Gmail app password). Copied from config.example.json on first run.
 config.json
+config.json.tmp
 
 # LinkedIn login cookies: never commit
 linkedin_session/

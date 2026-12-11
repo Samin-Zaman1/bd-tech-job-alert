@@ -1,0 +1,1140 @@
+{
+  "_help": "Roles the profile builder knows. Each role: keywords sent to job boards, title filters (strong_title kept anywhere; weak_title only at tech companies / IT categories / careers pages; exclude drops), remote-board description words (software_*), and core_skills (ids in skills.json) for fit scoring. See CONTRIBUTING.md to add a role.",
+  "roles": [
+    {
+      "id": "sqa",
+      "name": "SQA / Software Testing",
+      "description": "QA engineer, SDET, manual and automation tester, test analyst.",
+      "aliases": [
+        "qa",
+        "sqa",
+        "tester",
+        "quality assurance",
+        "sdet",
+        "test engineer",
+        "automation tester"
+      ],
+      "keywords": [
+        "SQA",
+        "QA",
+        "Quality Assurance",
+        "Software Tester",
+        "Test Engineer",
+        "SDET",
+        "Test Automation",
+        "Testing",
+        "Automation",
+        "QE",
+        "UAT",
+        "Selenium",
+        "Playwright",
+        "Cypress",
+        "Appium",
+        "JMeter",
+        "ISTQB",
+        "SQA Engineer",
+        "QA Engineer",
+        "QA Analyst",
+        "Software Engineer in Test",
+        "Test Developer",
+        "Quality Engineer",
+        "Automation Engineer"
+      ],
+      "short_keywords": [
+        "qa",
+        "sqa",
+        "test",
+        "quality",
+        "automation"
+      ],
+      "post_keywords": [
+        "SQA",
+        "QA engineer",
+        "QA automation engineer",
+        "software tester",
+        "SDET",
+        "test automation engineer",
+        "SQA intern",
+        "manual QA"
+      ],
+      "remote_queries": [
+        "qa engineer",
+        "sdet",
+        "test automation",
+        "software tester",
+        "qa automation",
+        "quality assurance",
+        "test engineer",
+        "qa analyst",
+        "qa tester",
+        "manual qa",
+        "manual testing",
+        "playwright",
+        "typescript qa",
+        "api testing",
+        "postman",
+        "jest",
+        "selenium",
+        "cypress",
+        "software quality",
+        "quality engineer",
+        "test analyst",
+        "junior qa",
+        "qa specialist",
+        "e2e testing",
+        "regression testing",
+        "uat",
+        "automation engineer",
+        "software engineer in test"
+      ],
+      "remote_broad_queries": [
+        "qa",
+        "test",
+        "sdet",
+        "quality assurance",
+        "playwright",
+        "cypress"
+      ],
+      "strong_title": "\\b(sdet|s\\.?q\\.?a|qae|qe|software (?:quality|test|testing|tester|testers|qa|qc)\\w*|(?:q\\.?a\\.?|q\\.?e\\.?)[ -]?(?:engineer|tester|lead|analyst|automation|manual|architect|intern|trainee|consultant|developer)s?|(?:automation|automated|manual|mobile|app|game|games|api|performance|load|stress|security|web|website|ui|functional|regression|integration|e2e|end[- ]to[- ]end|usability|accessibility|localization|localisation|beta|bug|android|ios|frontend|backend|embedded|firmware|data|etl|blockchain|smart contract) (?:qa|qe|tester|testers|testing|test engineer|test analyst)|test(?:ing)? (?:engineer|automation|analyst|lead|manager|architect|specialist|consultant|developer|intern|trainee|coordinator)s?|automation (?:test|qa|qe|testing|tester)\\w*|quality assurance (?:automation|tester|analyst|engineer)|(?:software |developer |engineer |engineering )in test|uat (?:engineer|analyst|tester|specialist|lead|coordinator)|quality engineer(?:ing)?[\\s(-]*(?:software|automation|qa|test)|qa ?/ ?(?:sqa|qe|testing)|sqa ?/ ?qa|selenium|playwright|cypress|appium|katalon|jmeter|gatling|loadrunner|webdriverio|robot framework|testcomplete|ranorex|tosca|xcuitest|testng|cucumber|istqb|ctfl)\\b",
+      "weak_title": "\\b(q\\.?a|qc (?:engineer|tester|analyst)|quality assurance|quality engineer\\w*|quality analyst|tester|testers|testing|automation engineer|uat)\\b",
+      "exclude": "\\b(garments?|textiles?|knit|knitting|denim|apparel|fabric|dyeing|washing|sewing|sweaters?|woven|fashion|food|foods|pharma|pharmaceuticals?|chemist|chemicals?|medical|diagnostics|hospital|civil|construction|welding|electrical|mechanical|lab|laborator(?:y|ies)|leather|footwear|plastic|packaging|cement|steel|feed|tea|merchandis\\w*|qa/qc|qc/qa|qc ?& ?qa|qa ?& ?qc|qa-qc|qc-qa|buying house|supplier|plc|scada|instrumentation|industrial|hvac|rpa|call cent(?:er|re)|contact cent(?:er|re)|customer (?:service|care)|marketing automation|ndt|dairy|poultry|cosmetics?|toiletries|printing|yarn|spinning|accessories|trims|ceramics?|glass|paint|beverage|bakery|frozen|seafood|agro|fertilizer|automobile|automotive|vehicle|tyre|battery|cable|power plant|substation|generator|transformer|rmg|sample|embroidery|audit|auditor|raters?|annotators?|inspection|inspectors?|assembly|metrology|photoshop|lqa|linguistic|translation|translator|penetration|pen ?test\\w*|psycholog\\w*|nurse|nursing|pharmacy|physician|transcription|hydraulics?|asic|intake|inspections|photonics|optical|text-to-speech|testing purposes|sonograph\\w*|clinical|revenue cycle|aviation|solar|recruitment)\\b",
+      "software_text": "\\b(software testing|software quality|test cases?|test plans?|test scripts?|test scenarios?|bugs?|bug reports?|regression test\\w*|automated tests?|test automation|automation testing|manual testing|functional testing|api testing|qa testing|user acceptance testing|selenium|playwright|cypress|appium|postman|jmeter|sdlc|stlc|unit tests?|integration tests?|end-to-end|e2e|jira|testrail|qa automation|casos de (?:teste|prueba)|testes de software|pruebas de software|testes automatizados|pruebas automatizadas|automação de testes)\\b",
+      "software_title": "\\b(sdet|s\\.?q\\.?a|software|automation|automated|selenium|playwright|cypress|appium|katalon|jmeter|webdriverio|in test|qa engineer|qa tester|test engineer|mobile|api|game|games|web|app|e2e|performance test\\w*|tester|backend|frontend|front-end|teste de software|testes|pruebas|analista (?:de )?(?:qa|testes|pruebas)|qa jr)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "core_skills": [
+        "playwright",
+        "selenium",
+        "cypress",
+        "appium",
+        "postman",
+        "api_testing",
+        "manual_testing",
+        "test_automation",
+        "jmeter",
+        "jira",
+        "sql",
+        "javascript",
+        "typescript",
+        "python",
+        "java"
+      ]
+    },
+    {
+      "id": "frontend",
+      "name": "Frontend Developer",
+      "description": "React, Vue, Angular, Next.js; HTML/CSS/JavaScript UI work.",
+      "aliases": [
+        "frontend",
+        "front end",
+        "front-end",
+        "react developer",
+        "ui developer",
+        "web developer"
+      ],
+      "keywords": [
+        "Frontend Developer",
+        "Front End Developer",
+        "React Developer",
+        "React.js",
+        "Next.js",
+        "Vue.js",
+        "Angular Developer",
+        "JavaScript Developer",
+        "TypeScript",
+        "UI Developer",
+        "Web Developer"
+      ],
+      "short_keywords": [
+        "frontend",
+        "front end",
+        "react",
+        "vue",
+        "angular",
+        "javascript"
+      ],
+      "post_keywords": [
+        "frontend developer",
+        "React developer",
+        "Next.js developer",
+        "front end engineer",
+        "Vue developer"
+      ],
+      "remote_queries": [
+        "frontend developer",
+        "react developer",
+        "frontend engineer",
+        "vue developer",
+        "angular developer",
+        "next.js"
+      ],
+      "remote_broad_queries": [
+        "frontend",
+        "react",
+        "javascript"
+      ],
+      "strong_title": "\\b(front[- ]?end|ui|web ui|react(?:\\.?js)?|react native web|vue(?:\\.?js)?|angular(?:js)?|next(?:\\.?js)?|nuxt(?:\\.?js)?|svelte|javascript|js|typescript|ember)\\s*(?:\\.?js\\s*)?(?:developer|engineer|programmer|intern|trainee|lead|specialist)s?\\b|\\b(?:developer|engineer)\\s*[-–(,|]\\s*(?:react|vue|angular|next\\.?js|front[- ]?end)\\b",
+      "weak_title": "\\b(web developer|web programmer|web engineer|html|css|wordpress developer|shopify developer|webflow)\\b",
+      "exclude": "\\b(business develop\\w*|real estate|property|land|sales|marketing|marketers?|insurance|loan|crm executive|brand)\\b",
+      "software_text": "\\b(react|vue|angular|next\\.?js|typescript|javascript|html|css|tailwind|redux|frontend|front-end|web app\\w*|spa)\\b",
+      "software_title": "\\b(react|vue|angular|next\\.?js|svelte|frontend|front[- ]end|javascript|typescript)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "core_skills": [
+        "javascript",
+        "typescript",
+        "react",
+        "nextjs",
+        "vue",
+        "angular",
+        "html_css",
+        "tailwind",
+        "redux",
+        "git",
+        "rest_api",
+        "jest"
+      ]
+    },
+    {
+      "id": "backend",
+      "name": "Backend Developer",
+      "description": "APIs and server-side: PHP/Laravel, Node.js, Python/Django, Java/Spring, .NET, Go.",
+      "aliases": [
+        "backend",
+        "back end",
+        "back-end",
+        "api developer",
+        "server side",
+        "laravel",
+        "django",
+        "node.js",
+        ".net"
+      ],
+      "keywords": [
+        "Backend Developer",
+        "Back End Developer",
+        "Laravel Developer",
+        "PHP Developer",
+        "Node.js Developer",
+        "Python Developer",
+        "Django Developer",
+        "Java Developer",
+        "Spring Boot",
+        ".NET Developer",
+        "ASP.NET",
+        "Golang Developer",
+        "API Developer"
+      ],
+      "short_keywords": [
+        "backend",
+        "laravel",
+        "php",
+        "node",
+        "python",
+        "django",
+        "java",
+        ".net",
+        "golang"
+      ],
+      "post_keywords": [
+        "backend developer",
+        "Laravel developer",
+        "PHP developer",
+        "Node.js developer",
+        "Python developer",
+        "Java developer",
+        ".NET developer",
+        "Golang developer"
+      ],
+      "remote_queries": [
+        "backend developer",
+        "backend engineer",
+        "laravel",
+        "node.js developer",
+        "python developer",
+        "django",
+        "golang",
+        "php developer"
+      ],
+      "remote_broad_queries": [
+        "backend",
+        "php",
+        "python",
+        "node"
+      ],
+      "strong_title": "(?<!\\w)(back[- ]?end|server[- ]side|api|php|laravel|codeigniter|symfony|yii|python|django|flask|fastapi|node(?:\\.?js)?|express(?:\\.?js)?|nest(?:\\.?js)?|golang|go|java|spring(?: boot)?|j2ee|\\.net|asp\\.net|dot ?net|c#|ruby(?: on rails)?|rails|rust|elixir|scala|kotlin)\\s*(?:\\.?js\\s*)?(?:backend\\s*)?(?:developer|engineer|programmer|intern|trainee|lead|specialist)s?\\b|\\b(?:developer|engineer|programmer)\\s*[-–(,|]\\s*(?:php|laravel|python|django|node(?:\\.?js)?|java|\\.net|asp\\.net|golang|go|ruby|back[- ]?end)\\b",
+      "weak_title": "\\b(software developer|programmer|integration engineer|odoo developer|erp developer)\\b",
+      "exclude": "\\b(business develop\\w*|real estate|property|land|sales|marketing|marketers?|insurance|loan|crm executive|brand)\\b",
+      "software_text": "\\b(api|rest|graphql|microservices?|backend|back-end|database|sql|postgres\\w*|mysql|mongodb|redis|docker|laravel|django|node\\.?js|spring|\\.net)\\b",
+      "software_title": "\\b(backend|back[- ]end|php|laravel|python|django|node|golang|java|\\.net|ruby|api)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "core_skills": [
+        "php",
+        "laravel",
+        "nodejs",
+        "python",
+        "django",
+        "java",
+        "spring",
+        "dotnet",
+        "csharp",
+        "golang",
+        "sql",
+        "mysql",
+        "postgresql",
+        "mongodb",
+        "redis",
+        "rest_api",
+        "docker",
+        "git"
+      ]
+    },
+    {
+      "id": "fullstack",
+      "name": "Full-stack Developer",
+      "description": "Both frontend and backend: MERN, Laravel + Vue/React, Next.js full stack.",
+      "aliases": [
+        "full stack",
+        "fullstack",
+        "full-stack",
+        "mern",
+        "mean",
+        "web developer"
+      ],
+      "keywords": [
+        "Full Stack Developer",
+        "Fullstack Developer",
+        "MERN Stack Developer",
+        "MERN",
+        "Web Developer",
+        "Web Application Developer",
+        "Laravel Developer",
+        "Next.js Developer"
+      ],
+      "short_keywords": [
+        "full stack",
+        "fullstack",
+        "mern",
+        "web developer"
+      ],
+      "post_keywords": [
+        "full stack developer",
+        "MERN stack developer",
+        "web developer",
+        "full stack engineer"
+      ],
+      "remote_queries": [
+        "full stack developer",
+        "fullstack engineer",
+        "mern",
+        "full stack javascript"
+      ],
+      "remote_broad_queries": [
+        "full stack",
+        "fullstack"
+      ],
+      "strong_title": "\\b(full[- ]?stack|mern|mean|mevn|lamp|t3)\\b|\\bweb (?:application |app )?(?:developer|engineer|programmer)s?\\b",
+      "weak_title": "\\b(software developer|software engineer|programmer|wordpress developer)\\b",
+      "exclude": "\\b(business develop\\w*|real estate|property|land|sales|marketing|marketers?|insurance|loan|crm executive|brand)\\b",
+      "software_text": "\\b(react|vue|angular|node\\.?js|laravel|django|full[- ]?stack|api|javascript|typescript|database)\\b",
+      "software_title": "\\b(full[- ]?stack|mern|web developer|javascript|typescript|react|node)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "core_skills": [
+        "javascript",
+        "typescript",
+        "react",
+        "nextjs",
+        "nodejs",
+        "express",
+        "mongodb",
+        "php",
+        "laravel",
+        "vue",
+        "sql",
+        "rest_api",
+        "git",
+        "docker",
+        "html_css"
+      ]
+    },
+    {
+      "id": "software_engineer",
+      "name": "Software Engineer (general)",
+      "description": "\"Software Engineer\" and \"Programmer\" jobs that don't name a stack; ranked by your skills.",
+      "aliases": [
+        "software engineer",
+        "software developer",
+        "programmer",
+        "sde",
+        "swe",
+        "developer"
+      ],
+      "keywords": [
+        "Software Engineer",
+        "Software Developer",
+        "Associate Software Engineer",
+        "Junior Software Engineer",
+        "Trainee Software Engineer",
+        "Programmer",
+        "Application Developer"
+      ],
+      "short_keywords": [
+        "software engineer",
+        "software developer",
+        "programmer"
+      ],
+      "post_keywords": [
+        "software engineer",
+        "software developer",
+        "junior software engineer",
+        "trainee software engineer"
+      ],
+      "remote_queries": [
+        "software engineer",
+        "software developer"
+      ],
+      "remote_broad_queries": [
+        "software engineer"
+      ],
+      "strong_title": "\\b(software (?:engineer|developer|development engineer|programmer)|sde|swe|application (?:developer|programmer)|computer programmer)s?\\b",
+      "weak_title": "\\b(developer|programmer|engineer,? software|r&d engineer)\\b",
+      "exclude": "\\b(business develop\\w*|real estate|property|land|sales|marketing|marketers?|insurance|loan|crm executive|brand)\\b|\\b(in test|test|qa|sqa)\\b",
+      "software_text": "\\b(software|programming|api|database|git|algorithms?|code|coding|backend|frontend)\\b",
+      "software_title": "\\b(software|programmer|sde|swe)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "core_skills": [
+        "git",
+        "sql",
+        "rest_api",
+        "dsa",
+        "oop",
+        "javascript",
+        "python",
+        "java",
+        "csharp",
+        "php",
+        "cpp"
+      ]
+    },
+    {
+      "id": "mobile",
+      "name": "Mobile App Developer",
+      "description": "Android (Kotlin/Java), iOS (Swift), Flutter, React Native.",
+      "aliases": [
+        "mobile",
+        "android",
+        "ios",
+        "flutter",
+        "react native",
+        "app developer"
+      ],
+      "keywords": [
+        "Flutter Developer",
+        "Android Developer",
+        "iOS Developer",
+        "React Native Developer",
+        "Mobile App Developer",
+        "Kotlin",
+        "Swift Developer",
+        "Mobile Application Developer"
+      ],
+      "short_keywords": [
+        "flutter",
+        "android",
+        "ios",
+        "react native",
+        "mobile app"
+      ],
+      "post_keywords": [
+        "Flutter developer",
+        "Android developer",
+        "iOS developer",
+        "React Native developer",
+        "mobile app developer"
+      ],
+      "remote_queries": [
+        "flutter developer",
+        "android developer",
+        "ios developer",
+        "react native developer",
+        "mobile developer"
+      ],
+      "remote_broad_queries": [
+        "flutter",
+        "android",
+        "ios",
+        "mobile"
+      ],
+      "strong_title": "\\b(mobile|android|ios|flutter|dart|react native|kotlin|swift|swiftui|xamarin|ionic|kmp)\\s*(?:app(?:lication)?s?\\s*)?(?:developer|engineer|programmer|intern|trainee|lead|specialist)s?\\b|\\bapp (?:developer|engineer|programmer)s?\\b",
+      "weak_title": "\\b(mobile app\\w*|app development)\\b",
+      "exclude": "\\b(business develop\\w*|real estate|property|land|sales|marketing|marketers?|insurance|loan|crm executive|brand)\\b|\\b(tester|testing|qa|sqa|sales|mobile banking officer|agent)\\b",
+      "software_text": "\\b(android|ios|flutter|dart|kotlin|swift|react native|mobile app\\w*|play store|app store)\\b",
+      "software_title": "\\b(android|ios|flutter|react native|kotlin|swift|mobile)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "core_skills": [
+        "flutter",
+        "dart",
+        "android",
+        "kotlin",
+        "java",
+        "ios",
+        "swift",
+        "react_native",
+        "firebase",
+        "rest_api",
+        "git"
+      ]
+    },
+    {
+      "id": "devops",
+      "name": "DevOps / Cloud / SRE",
+      "description": "CI/CD, AWS/Azure/GCP, Docker and Kubernetes, infrastructure and site reliability.",
+      "aliases": [
+        "devops",
+        "cloud",
+        "sre",
+        "site reliability",
+        "platform engineer",
+        "infrastructure"
+      ],
+      "keywords": [
+        "DevOps Engineer",
+        "Cloud Engineer",
+        "AWS",
+        "Site Reliability Engineer",
+        "SRE",
+        "Kubernetes",
+        "Platform Engineer",
+        "Infrastructure Engineer",
+        "DevSecOps",
+        "Cloud Architect"
+      ],
+      "short_keywords": [
+        "devops",
+        "cloud",
+        "aws",
+        "kubernetes",
+        "sre"
+      ],
+      "post_keywords": [
+        "DevOps engineer",
+        "cloud engineer",
+        "SRE",
+        "AWS engineer"
+      ],
+      "remote_queries": [
+        "devops engineer",
+        "site reliability engineer",
+        "cloud engineer",
+        "platform engineer",
+        "kubernetes"
+      ],
+      "remote_broad_queries": [
+        "devops",
+        "sre",
+        "cloud"
+      ],
+      "strong_title": "\\b(devops|dev ops|devsecops|sre|site reliability|cloud (?:engineer|architect|developer|specialist|administrator|ops|operations|consultant)|platform engineer|infrastructure (?:engineer|architect)|kubernetes|k8s|aws (?:engineer|architect|specialist|consultant|developer)|azure (?:engineer|architect|administrator|developer)|gcp (?:engineer|architect)|release engineer|build engineer|mlops)\\b",
+      "weak_title": "\\b(system engineer|systems engineer|linux engineer|automation engineer)\\b",
+      "exclude": "\\b(plc|scada|industrial|electrical|mechanical|sales|hvac|solar)\\b",
+      "software_text": "\\b(aws|azure|gcp|docker|kubernetes|terraform|ansible|ci ?/ ?cd|jenkins|github actions|linux|prometheus|grafana|helm)\\b",
+      "software_title": "\\b(devops|sre|cloud|kubernetes|platform|infrastructure|aws|azure)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "core_skills": [
+        "aws",
+        "azure",
+        "gcp",
+        "docker",
+        "kubernetes",
+        "terraform",
+        "ansible",
+        "linux",
+        "cicd",
+        "jenkins",
+        "github_actions",
+        "bash",
+        "python",
+        "prometheus",
+        "nginx"
+      ]
+    },
+    {
+      "id": "data_analyst",
+      "name": "Data Analyst / BI",
+      "description": "SQL, Excel, Power BI, Tableau, reporting and analytics.",
+      "aliases": [
+        "data analyst",
+        "bi",
+        "business intelligence",
+        "power bi",
+        "analytics",
+        "reporting"
+      ],
+      "keywords": [
+        "Data Analyst",
+        "Business Intelligence",
+        "Power BI",
+        "BI Analyst",
+        "BI Developer",
+        "Tableau",
+        "Reporting Analyst",
+        "Analytics",
+        "MIS Analyst",
+        "Product Analyst"
+      ],
+      "short_keywords": [
+        "data analyst",
+        "power bi",
+        "analytics",
+        "bi"
+      ],
+      "post_keywords": [
+        "data analyst",
+        "Power BI developer",
+        "BI analyst",
+        "business intelligence"
+      ],
+      "remote_queries": [
+        "data analyst",
+        "business intelligence analyst",
+        "power bi",
+        "bi developer",
+        "analytics engineer"
+      ],
+      "remote_broad_queries": [
+        "data analyst",
+        "analytics"
+      ],
+      "strong_title": "\\b(data analyst|data analytics|business intelligence|bi (?:analyst|developer|engineer|specialist|consultant|lead)|power ?bi|tableau|looker|reporting analyst|analytics (?:engineer|specialist|analyst|associate|executive|lead)|insights analyst|product analyst|growth analyst|marketing analyst|sql (?:analyst|developer)|data visuali[sz]ation)\\b",
+      "weak_title": "\\b(mis (?:executive|officer|analyst|specialist)|reporting (?:executive|officer|specialist)|research analyst|analytics|data (?:executive|officer|specialist))\\b",
+      "exclude": "\\b(data entry|data collector|data collection|enumerator|credit|financial analyst|investment|equity|loan|security analyst|soc|call cent(?:er|re))\\b",
+      "software_text": "\\b(sql|power ?bi|tableau|looker|excel|python|dashboards?|analytics|bigquery|data warehouse|etl|reporting)\\b",
+      "software_title": "\\b(data analyst|bi|business intelligence|power ?bi|tableau|analytics)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "core_skills": [
+        "sql",
+        "excel",
+        "power_bi",
+        "tableau",
+        "python",
+        "pandas",
+        "statistics",
+        "looker",
+        "google_analytics"
+      ]
+    },
+    {
+      "id": "data_engineer",
+      "name": "Data Engineer",
+      "description": "ETL/ELT pipelines, data warehouses, Spark, Airflow, dbt; databases.",
+      "aliases": [
+        "data engineer",
+        "etl",
+        "big data",
+        "data platform",
+        "dba",
+        "database"
+      ],
+      "keywords": [
+        "Data Engineer",
+        "ETL Developer",
+        "Big Data Engineer",
+        "Data Warehouse",
+        "Database Engineer",
+        "Database Administrator",
+        "DBA",
+        "Spark",
+        "Airflow"
+      ],
+      "short_keywords": [
+        "data engineer",
+        "etl",
+        "database",
+        "dba"
+      ],
+      "post_keywords": [
+        "data engineer",
+        "ETL developer",
+        "database administrator"
+      ],
+      "remote_queries": [
+        "data engineer",
+        "etl developer",
+        "analytics engineer",
+        "big data engineer",
+        "dbt"
+      ],
+      "remote_broad_queries": [
+        "data engineer"
+      ],
+      "strong_title": "\\b(data engineer\\w*|etl (?:developer|engineer)|elt|big data|data platform|data warehouse|data architect|database (?:engineer|developer|administrator|admin)|dba|spark|hadoop|airflow|dbt|data pipeline)\\b",
+      "weak_title": "\\b(sql developer|oracle developer|pl/?sql)\\b",
+      "exclude": "\\b(data entry|tester|testing|qa)\\b",
+      "software_text": "\\b(etl|elt|spark|airflow|dbt|kafka|data warehouse|snowflake|bigquery|redshift|sql|python|pipelines?)\\b",
+      "software_title": "\\b(data engineer|etl|big data|data platform|database|dba)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "core_skills": [
+        "sql",
+        "python",
+        "spark",
+        "airflow",
+        "dbt",
+        "kafka",
+        "postgresql",
+        "oracle",
+        "aws",
+        "bigquery",
+        "snowflake"
+      ]
+    },
+    {
+      "id": "ml_ai",
+      "name": "ML / AI Engineer, Data Scientist",
+      "description": "Machine learning, deep learning, NLP, computer vision, LLM apps.",
+      "aliases": [
+        "machine learning",
+        "ml",
+        "ai",
+        "data scientist",
+        "deep learning",
+        "llm",
+        "nlp",
+        "computer vision"
+      ],
+      "keywords": [
+        "Machine Learning Engineer",
+        "AI Engineer",
+        "Data Scientist",
+        "ML Engineer",
+        "Deep Learning",
+        "Computer Vision",
+        "NLP Engineer",
+        "LLM",
+        "Generative AI",
+        "AI Developer"
+      ],
+      "short_keywords": [
+        "machine learning",
+        "ai engineer",
+        "data scientist",
+        "deep learning"
+      ],
+      "post_keywords": [
+        "machine learning engineer",
+        "AI engineer",
+        "data scientist",
+        "ML engineer"
+      ],
+      "remote_queries": [
+        "machine learning engineer",
+        "ai engineer",
+        "data scientist",
+        "ml engineer",
+        "llm engineer",
+        "nlp engineer"
+      ],
+      "remote_broad_queries": [
+        "machine learning",
+        "ai engineer",
+        "data scientist"
+      ],
+      "strong_title": "\\b(machine learning|ml (?:engineer|developer|researcher|ops)|mlops|ai (?:engineer|developer|researcher|specialist|scientist)|ai ?/ ?ml|ml ?/ ?ai|artificial intelligence|deep learning|computer vision|cv engineer|nlp|natural language|data scien(?:tist|ce)|llm|generative ai|gen ?ai|prompt engineer|research scientist)\\b",
+      "weak_title": "\\b(research engineer|research assistant \\(?ai)\\b",
+      "exclude": "\\b(annotat\\w*|labell?er|labell?ing|rater|data collection|ai trainer|ai tutor|transcription|sales|marketing)\\b",
+      "software_text": "\\b(machine learning|deep learning|pytorch|tensorflow|scikit|llms?|nlp|computer vision|transformers|python)\\b",
+      "software_title": "\\b(machine learning|ml|ai|data scien\\w*|deep learning|nlp|llm|computer vision)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "core_skills": [
+        "python",
+        "pytorch",
+        "tensorflow",
+        "scikit_learn",
+        "pandas",
+        "numpy",
+        "nlp",
+        "computer_vision",
+        "llm",
+        "sql",
+        "statistics",
+        "mlops"
+      ]
+    },
+    {
+      "id": "uiux",
+      "name": "UI/UX / Product Designer",
+      "description": "UI, UX and product design for apps and websites: Figma, prototyping, research.",
+      "aliases": [
+        "ui/ux",
+        "ux",
+        "ui designer",
+        "product designer",
+        "figma",
+        "web designer"
+      ],
+      "keywords": [
+        "UI/UX Designer",
+        "UX Designer",
+        "UI Designer",
+        "Product Designer",
+        "Figma",
+        "UX Researcher",
+        "Web Designer",
+        "Interaction Designer"
+      ],
+      "short_keywords": [
+        "ui/ux",
+        "ux",
+        "ui designer",
+        "product designer",
+        "figma"
+      ],
+      "post_keywords": [
+        "UI/UX designer",
+        "product designer",
+        "UX designer",
+        "UI designer"
+      ],
+      "remote_queries": [
+        "ui/ux designer",
+        "product designer",
+        "ux designer",
+        "ui designer",
+        "ux researcher"
+      ],
+      "remote_broad_queries": [
+        "designer",
+        "ux"
+      ],
+      "strong_title": "\\b(ui ?/ ?ux|ux ?/ ?ui|ui ?& ?ux|ux (?:designer|researcher|writer|lead|engineer|architect|specialist)|ui (?:designer|artist)|product designer|interaction designer|user experience|user interface designer|figma|web designer|app designer|visual designer|design system)s?\\b",
+      "weak_title": "\\b(graphic designer|creative designer|designer)\\b",
+      "exclude": "\\b(fashion|textile|garments?|interior|architect\\w*|furniture|jewell?ery|landscape|apparel|print\\w*|packaging|embroidery|cad|autocad|merchandis\\w*|motion graphics?|video editor|3d (?:modeller|artist)|sales)\\b",
+      "software_text": "\\b(figma|sketch|adobe xd|prototyp\\w*|wireframes?|user research|usability|design systems?|ui|ux|web|mobile app\\w*)\\b",
+      "software_title": "\\b(ui|ux|product designer|figma|interaction|web designer)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "core_skills": [
+        "figma",
+        "adobe_xd",
+        "prototyping",
+        "user_research",
+        "wireframing",
+        "design_systems",
+        "html_css",
+        "illustrator",
+        "photoshop"
+      ]
+    },
+    {
+      "id": "product_project",
+      "name": "Product / Project Manager (tech)",
+      "description": "Product manager or owner, IT/software project manager, Scrum master, delivery.",
+      "aliases": [
+        "product manager",
+        "product owner",
+        "project manager",
+        "scrum master",
+        "pm",
+        "delivery manager"
+      ],
+      "keywords": [
+        "Product Manager",
+        "Product Owner",
+        "IT Project Manager",
+        "Software Project Manager",
+        "Technical Project Manager",
+        "Scrum Master",
+        "Project Coordinator",
+        "Associate Product Manager"
+      ],
+      "short_keywords": [
+        "product manager",
+        "product owner",
+        "project manager",
+        "scrum master"
+      ],
+      "post_keywords": [
+        "product manager",
+        "product owner",
+        "software project manager",
+        "scrum master"
+      ],
+      "remote_queries": [
+        "product manager",
+        "product owner",
+        "technical project manager",
+        "scrum master",
+        "delivery manager"
+      ],
+      "remote_broad_queries": [
+        "product manager",
+        "project manager"
+      ],
+      "strong_title": "\\b(product (?:manager|owner|lead|management|executive|associate|analyst|specialist)|associate product manager|apm|technical product|(?:it|software|tech|technical|digital) project (?:manager|coordinator|lead)|project manager\\s*[-–(,|]\\s*(?:it|software|tech)|scrum master|agile coach|delivery manager|program manager\\s*[-–(,|]\\s*(?:it|software|tech))\\b",
+      "weak_title": "\\b(project manager|project coordinator|project management|program manager|product specialist|delivery lead)\\b",
+      "exclude": "\\b(construction|civil|real estate|ngo|development sector|humanitarian|health|nutrition|wash|livelihood|garments?|factory|plant|sales)\\b",
+      "software_text": "\\b(product|roadmap|agile|scrum|jira|sprints?|stakeholders?|saas|software|user stories|backlog)\\b",
+      "software_title": "\\b(product|scrum|technical|software|it project)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "manager_titles": true,
+      "core_skills": [
+        "agile",
+        "scrum",
+        "jira",
+        "product_management",
+        "roadmapping",
+        "user_stories",
+        "sql",
+        "analytics"
+      ]
+    },
+    {
+      "id": "business_analyst",
+      "name": "Business Analyst / ERP Consultant",
+      "description": "Requirements, process and systems analysis; ERP (Odoo, SAP, Oracle) implementation.",
+      "aliases": [
+        "business analyst",
+        "ba",
+        "systems analyst",
+        "erp",
+        "odoo",
+        "sap",
+        "implementation"
+      ],
+      "keywords": [
+        "Business Analyst",
+        "IT Business Analyst",
+        "Systems Analyst",
+        "ERP Consultant",
+        "Odoo",
+        "SAP Consultant",
+        "Implementation Engineer",
+        "Functional Consultant"
+      ],
+      "short_keywords": [
+        "business analyst",
+        "erp",
+        "odoo",
+        "systems analyst"
+      ],
+      "post_keywords": [
+        "business analyst",
+        "ERP consultant",
+        "Odoo functional consultant",
+        "systems analyst"
+      ],
+      "remote_queries": [
+        "business analyst",
+        "systems analyst",
+        "erp consultant",
+        "odoo"
+      ],
+      "remote_broad_queries": [
+        "business analyst"
+      ],
+      "strong_title": "\\b(business analyst|it business analyst|business systems analyst|systems analyst|system analyst|functional analyst|requirements analyst|erp (?:consultant|analyst|implementer|specialist|engineer)|sap (?:consultant|analyst|abap|fico|mm|sd|basis)|odoo (?:consultant|developer|functional|implementer)|oracle (?:ebs|erp|apps)|implementation (?:engineer|consultant|specialist|analyst|executive)|functional consultant|solution analyst)\\b",
+      "weak_title": "\\b(business analysis|erp|implementation|consultant)\\b",
+      "exclude": "\\b(credit|investment|equity|loan|insurance|sales|market research|tax|audit)\\b",
+      "software_text": "\\b(requirements?|user stories|bpmn|uml|erp|odoo|sap|jira|confluence|sql|software|systems?)\\b",
+      "software_title": "\\b(business analyst|systems? analyst|erp|odoo|sap|implementation)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "core_skills": [
+        "requirements",
+        "user_stories",
+        "uml_bpmn",
+        "sql",
+        "jira",
+        "odoo",
+        "sap",
+        "excel",
+        "agile"
+      ]
+    },
+    {
+      "id": "it_support",
+      "name": "IT Support / Network / System Admin",
+      "description": "IT support, help desk, network engineer (CCNA, MikroTik), Windows/Linux system admin.",
+      "aliases": [
+        "it support",
+        "help desk",
+        "network engineer",
+        "system administrator",
+        "sysadmin",
+        "it officer",
+        "it executive"
+      ],
+      "keywords": [
+        "IT Support",
+        "IT Executive",
+        "IT Officer",
+        "Network Engineer",
+        "System Administrator",
+        "Help Desk",
+        "Desktop Support",
+        "Network Administrator",
+        "Linux Administrator",
+        "NOC Engineer"
+      ],
+      "short_keywords": [
+        "it support",
+        "it executive",
+        "network engineer",
+        "system administrator",
+        "help desk"
+      ],
+      "post_keywords": [
+        "IT support",
+        "IT executive",
+        "network engineer",
+        "system administrator"
+      ],
+      "remote_queries": [
+        "it support",
+        "system administrator",
+        "help desk",
+        "network engineer"
+      ],
+      "remote_broad_queries": [
+        "it support"
+      ],
+      "strong_title": "\\b(it (?:support|executive|officer|engineer|specialist|technician|administrator|assistant|admin|infrastructure|helpdesk|help desk|in-?charge|manager|coordinator)|help ?desk|service desk|desktop support|technical support (?:engineer|specialist|executive)|network (?:engineer|administrator|admin|executive|technician|specialist|support)|system administrator|systems administrator|sysadmin|system admin|linux (?:administrator|admin|engineer)|windows (?:administrator|server|admin)|server (?:administrator|engineer|admin)|noc (?:engineer|executive|engineering)|hardware (?:&|and) network|mikrotik|ccna|ccnp|active directory|vmware (?:administrator|engineer))\\b",
+      "weak_title": "\\b(technical support|support engineer|system engineer|systems engineer|computer operator)\\b",
+      "exclude": "\\b(customer (?:service|care|support)|call cent(?:er|re)|contact cent(?:er|re)|electrical|mechanical|biomedical|medical equipment|generator|lift|elevator|cctv installation|sales|marketing)\\b",
+      "software_text": "\\b(windows|linux|active directory|office 365|networking|tcp/ip|ccna|firewall|vpn|helpdesk|ticketing|vmware|servers?)\\b",
+      "software_title": "\\b(it support|help ?desk|system administrator|network|sysadmin|desktop support)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "manager_titles": true,
+      "core_skills": [
+        "windows_server",
+        "linux",
+        "networking",
+        "ccna",
+        "mikrotik",
+        "active_directory",
+        "office365",
+        "vmware",
+        "firewall",
+        "bash",
+        "powershell"
+      ]
+    },
+    {
+      "id": "cybersecurity",
+      "name": "Cybersecurity",
+      "description": "Security analyst/engineer, SOC, penetration testing (VAPT), GRC.",
+      "aliases": [
+        "security",
+        "cybersecurity",
+        "soc",
+        "penetration tester",
+        "vapt",
+        "infosec"
+      ],
+      "keywords": [
+        "Cyber Security",
+        "Information Security",
+        "Security Engineer",
+        "Security Analyst",
+        "SOC Analyst",
+        "Penetration Tester",
+        "VAPT",
+        "Ethical Hacker",
+        "Security Operations"
+      ],
+      "short_keywords": [
+        "cyber security",
+        "information security",
+        "soc",
+        "penetration"
+      ],
+      "post_keywords": [
+        "cyber security",
+        "SOC analyst",
+        "penetration tester",
+        "security engineer"
+      ],
+      "remote_queries": [
+        "security engineer",
+        "security analyst",
+        "soc analyst",
+        "penetration tester",
+        "application security"
+      ],
+      "remote_broad_queries": [
+        "security engineer",
+        "cybersecurity"
+      ],
+      "strong_title": "\\b(cyber ?security|information security|infosec|it security|security (?:engineer|analyst|architect|specialist|consultant|researcher|operations|administrator|executive)|soc (?:analyst|engineer|l[123]|lead)|penetration test\\w*|pen ?tester|ethical hack\\w*|red team|blue team|vapt|appsec|application security|cloud security|network security|grc|iso 27001|siem|threat (?:hunter|intelligence|analyst)|incident respon\\w*|devsecops)\\b",
+      "weak_title": "\\b(security|compliance analyst|it audit\\w*)\\b",
+      "exclude": "\\b(security guards?|guards?|(?<!information )(?<!it )(?<!cyber )security (?:officer|supervisor|in-?charge|incharge)|loss prevention|cash|armed|cctv operator|physical security|fire safety)\\b",
+      "software_text": "\\b(siem|soc|vulnerabilit\\w*|penetration|owasp|firewall|ids|ips|incident response|iso 27001|nist|threat|malware|burp)\\b",
+      "software_title": "\\b(security|soc|penetration|vapt|infosec|cyber)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "core_skills": [
+        "siem",
+        "penetration_testing",
+        "owasp",
+        "networking",
+        "linux",
+        "firewall",
+        "python",
+        "iso27001",
+        "burp_suite",
+        "cloud_security"
+      ]
+    },
+    {
+      "id": "game_dev",
+      "name": "Game Developer / Designer",
+      "description": "Unity, Unreal, game programming, game design and technical art.",
+      "aliases": [
+        "game developer",
+        "unity",
+        "unreal",
+        "game designer",
+        "gameplay"
+      ],
+      "keywords": [
+        "Unity Developer",
+        "Game Developer",
+        "Game Designer",
+        "Unreal Engine",
+        "Gameplay Programmer",
+        "Game Programmer"
+      ],
+      "short_keywords": [
+        "unity",
+        "game developer",
+        "game designer",
+        "unreal"
+      ],
+      "post_keywords": [
+        "Unity developer",
+        "game developer",
+        "game designer"
+      ],
+      "remote_queries": [
+        "unity developer",
+        "game developer",
+        "gameplay programmer",
+        "unreal engine",
+        "game designer"
+      ],
+      "remote_broad_queries": [
+        "game developer",
+        "unity"
+      ],
+      "strong_title": "\\b(game (?:developer|programmer|designer|engineer|artist|animator|producer)|unity(?: ?3d)? (?:developer|engineer|programmer)|unreal(?: engine)? (?:developer|engineer|programmer)|godot|gameplay|level designer|technical artist|cocos)\\b",
+      "weak_title": "\\b(unity|unreal|3d (?:developer|programmer)|ar ?/ ?vr|xr developer)\\b",
+      "exclude": "\\b(tester|testing|qa|sales|marketing|casino|betting|gambling)\\b",
+      "software_text": "\\b(unity|unreal|c#|c\\+\\+|godot|gameplay|game engine|shaders?|game design)\\b",
+      "software_title": "\\b(game|unity|unreal|gameplay)\\b",
+      "software_company": "\\b(software|softwares|tech|technology|technologies|it|digital|apps?|labs?|saas|games?|studios?)\\b",
+      "core_skills": [
+        "unity",
+        "csharp",
+        "unreal",
+        "cpp",
+        "game_design",
+        "blender",
+        "git"
+      ]
+    }
+  ]
+}

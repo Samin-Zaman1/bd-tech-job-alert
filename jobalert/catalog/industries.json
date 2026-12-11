@@ -1,0 +1,70 @@
+{
+  "_help": "Tech industries. Choosing some ranks jobs that mention their terms a little higher (fit +1) and limits the companies list to those tagged with them.",
+  "industries": [
+    {
+      "id": "software_services",
+      "name": "Software services / outsourcing",
+      "terms": "\\boutsourc\\w*|\\boffshore\\b|\\bclients? (?:in|from) (?:the )?(?:us|usa|uk|europe|australia|japan)\\b|\\bsoftware services?\\b|\\bit services?\\b"
+    },
+    {
+      "id": "saas_product",
+      "name": "SaaS / product company",
+      "terms": "\\bsaas\\b|\\bb2b\\b|\\bproduct company\\b|\\bsubscription\\b|\\bplatform\\b"
+    },
+    {
+      "id": "fintech",
+      "name": "Fintech / mobile financial services",
+      "terms": "\\bfintech\\b|\\bpayments?\\b|\\bwallets?\\b|\\bmfs\\b|\\bmobile financial\\b|\\bbkash\\b|\\bnagad\\b|\\bdigital bank\\w*|\\blending\\b"
+    },
+    {
+      "id": "banking_it",
+      "name": "Banking IT",
+      "terms": "\\bcore banking\\b|\\bbank\\w*\\b|\\bt24\\b|\\bfinacle\\b|\\bflexcube\\b"
+    },
+    {
+      "id": "ecommerce",
+      "name": "E-commerce / retail tech",
+      "terms": "\\be-?commerce\\b|\\bmarketplace\\b|\\bonline (?:shop|store|retail)\\b|\\bcheckout\\b"
+    },
+    {
+      "id": "logistics",
+      "name": "Logistics / ride-sharing / delivery",
+      "terms": "\\blogistics\\b|\\bdelivery\\b|\\bride[- ]?shar\\w*|\\bsupply chain\\b|\\bfleet\\b"
+    },
+    {
+      "id": "telecom",
+      "name": "Telecom",
+      "terms": "\\btelecom\\w*\\b|\\btelco\\b|\\bvas\\b|\\bgsm\\b|\\bnetwork operator\\b|\\boss/?bss\\b"
+    },
+    {
+      "id": "gaming",
+      "name": "Gaming",
+      "terms": "\\bgam(?:e|es|ing)\\b|\\bunity\\b|\\bunreal\\b"
+    },
+    {
+      "id": "edtech",
+      "name": "Edtech",
+      "terms": "\\bedtech\\b|\\be-?learning\\b|\\blms\\b|\\bonline (?:learning|education|courses?)\\b"
+    },
+    {
+      "id": "healthtech",
+      "name": "Healthtech",
+      "terms": "\\bhealth ?tech\\b|\\btelemedicine\\b|\\behr\\b|\\bhospital management\\b|\\bhealthcare software\\b"
+    },
+    {
+      "id": "ai_data",
+      "name": "AI / data",
+      "terms": "\\bai\\b|\\bmachine learning\\b|\\bdata platform\\b|\\banalytics\\b"
+    },
+    {
+      "id": "govtech",
+      "name": "Govtech / public sector IT",
+      "terms": "\\bgovernment\\b|\\ba2i\\b|\\bpublic sector\\b|\\bdigital bangladesh\\b|\\be-?gov\\w*"
+    },
+    {
+      "id": "travel",
+      "name": "Travel tech",
+      "terms": "\\btravel\\b|\\bbooking\\b|\\bairline\\b|\\bhotel\\b|\\bota\\b"
+    }
+  ]
+}

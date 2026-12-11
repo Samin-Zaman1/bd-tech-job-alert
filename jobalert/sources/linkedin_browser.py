@@ -10,11 +10,11 @@ The session lives in ./linkedin_session, a separate profile for your installed G
 code: you log in yourself in a normal Chrome window, once.
 
 Usage:
-    py linkedin_posts.py --login          # open Chrome, log in to LinkedIn, close when done
-    py linkedin_posts.py --status         # check the saved session still works
-    py linkedin_posts.py --search         # run the configured searches and print matches
-    py linkedin_posts.py --jobs [KEYWORD...]  # the logged-in job search (see linkedin_jobs in config)
-    py linkedin_posts.py --dump "query"   # save one search page for debugging
+    py -m jobalert.sources.linkedin_browser --login          # open Chrome, log in to LinkedIn, close when done
+    py -m jobalert.sources.linkedin_browser --status         # check the saved session still works
+    py -m jobalert.sources.linkedin_browser --search         # run the configured searches and print matches
+    py -m jobalert.sources.linkedin_browser --jobs [KEYWORD...]  # the logged-in job search (see linkedin_jobs in config)
+    py -m jobalert.sources.linkedin_browser --dump "query"   # save one search page for debugging
 """
 
 import argparse
@@ -28,8 +28,12 @@ import unicodedata
 import urllib.parse
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-PROFILE = ROOT / "linkedin_session"
+from jobalert import paths
+from jobalert.config import load_config
+from jobalert.matching import is_match
+from jobalert.text import guess_mode
+
+PROFILE = paths.LINKEDIN_SESSION
 SEARCH_URL = "https://www.linkedin.com/search/results/content/"
 LOGGED_IN = re.compile(r"linkedin\.com/(feed|in/|mynetwork|jobs|search|notifications|messaging)")
 BLOCKED = re.compile(r"/(login|authwall|checkpoint|uas/login)")
@@ -174,13 +178,13 @@ def _body_lines(text):
     return lines
 
 
-def _role_line(cfg, text, is_sqa):
+def _role_line(cfg, text, is_match):
     """The first short, title-like line near the top of the post that names a QA role.
     Bullets and "Experience: …"-style lines are job descriptions, not the role being hired."""
     for line in _body_lines(text)[:30]:
         if len(line) > 110 or NOT_A_TITLE.match(line) or re.fullmatch(r"(#\w+\s*)+", line):
             continue
-        if is_sqa(cfg, {"title": line, "company": ""}):
+        if is_match(cfg, {"title": line, "company": ""}):
             title = re.sub(r"^.{0,60}?\bis\s+hiring\b\s*(?:for|an?)?\s*[:\-–—|]*\s*", "", line, flags=re.I) or line
             title = LEADING_JUNK.sub("", title)
             title = re.sub(r"[!🚀📢💼✨🔥⭐️✅📍📌🎯💻]+", "", title).strip(" -–—|:!.")
@@ -188,7 +192,7 @@ def _role_line(cfg, text, is_sqa):
     return ""
 
 
-def parse_post(cfg, post, is_sqa):
+def parse_post(cfg, post, is_match):
     """A job record for one post card, or None if it isn't a Bangladesh QA hiring post."""
     text = unicodedata.normalize("NFKC", post["text"])  # 𝗦𝗤𝗔 → SQA
     text = text.replace("… more", "").strip()
@@ -203,7 +207,7 @@ def parse_post(cfg, post, is_sqa):
     place = BD_PLACE.search(text) or BD_PLACE.search(profile)
     if not place:
         return None
-    title = _role_line(cfg, text, is_sqa)
+    title = _role_line(cfg, text, is_match)
     if not title:
         return None
     post_link = next((h for h in links if "highlightedUpdateUrn" in h or "/feed/update/" in h or "/posts/" in h), "")
@@ -226,11 +230,10 @@ def parse_post(cfg, post, is_sqa):
 
 
 def _guess_mode(text):
-    from sqa_jobs import guess_mode  # imported here: sqa_jobs imports this module lazily too
     return guess_mode(text)
 
 
-def search_posts(cfg, is_sqa, log=print, raw=None):
+def search_posts(cfg, is_match, log=print, raw=None):
     """Run each configured query once, scrolling a few screens, and return matching job records.
     Raises LoginRequired if LinkedIn asks for a login or shows a security check.
     Pass a list as raw to also collect every post card seen (for tuning the parser offline)."""
@@ -259,7 +262,7 @@ def search_posts(cfg, is_sqa, log=print, raw=None):
                     raw.extend({**p, "query": query} for p in posts)
                 matched = 0
                 for post in posts:
-                    job = parse_post(cfg, post, is_sqa)
+                    job = parse_post(cfg, post, is_match)
                     if job and job["id"] not in seen:
                         seen.add(job["id"])
                         found.append(job)
@@ -339,7 +342,7 @@ def _read_cards(page, tries=3):
     return jobs
 
 
-def search_jobs(cfg, is_sqa, log=print, keywords=None):
+def search_jobs(cfg, is_match, log=print, keywords=None):
     """Run this run's keyword searches for jobs in Bangladesh posted within linkedin.posted_within_seconds,
     up to linkedin_jobs.pages pages of 25 each, and return the QA jobs your filters accept.
     Raises LoginRequired if LinkedIn asks for a login or shows a security check."""
@@ -376,7 +379,7 @@ def search_jobs(cfg, is_sqa, log=print, keywords=None):
                         job = jobs[jid]
                         if job is None:
                             unread += 1
-                        elif job["id"] not in seen and is_sqa(cfg, job):
+                        elif job["id"] not in seen and is_match(cfg, job):
                             seen.add(job["id"])
                             found.append(job)
                             matched += 1
@@ -427,15 +430,13 @@ def main():
         sys.exit(0 if ok else 1)
     if args.search:
         import json
-        import sqa_jobs
         raw = [] if args.save_raw else None
-        for j in search_posts(sqa_jobs.load_config(), sqa_jobs.is_sqa, raw=raw):
+        for j in search_posts(load_config(), is_match, raw=raw):
             print(f"- {j['title']} | {j['company']} | {j['location']} | {j['posted'][:10]}\n  {j['url']}")
         if args.save_raw:
             Path(args.save_raw).write_text(json.dumps(raw, ensure_ascii=False, indent=1), encoding="utf-8")
     if args.jobs is not None:
-        import sqa_jobs
-        for j in search_jobs(sqa_jobs.load_config(), sqa_jobs.is_sqa, keywords=args.jobs or None):
+        for j in search_jobs(load_config(), is_match, keywords=args.jobs or None):
             print(f"- {j['title']} | {j['company']} | {j['location']} ({j['work_mode']}) | {j['posted'][:10]}\n  {j['url']}")
     if args.dump:
         dump(args.dump, args.out)

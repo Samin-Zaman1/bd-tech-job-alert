@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jobalert"
+dynamic = ["version"]
+description = "Personal job alert for tech jobs in Bangladesh: Bdjobs, LinkedIn, job boards, company pages and remote boards, tuned to your roles and CV"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []  # the standard library is enough; the extras below each turn on one feature
+
+[project.optional-dependencies]
+pdf = ["pypdf"]               # read PDF CVs
+browser = ["playwright"]      # logged-in LinkedIn and Jobgether searches (needs Google Chrome)
+ai = ["anthropic"]            # AI suggestions from your CV (needs a Claude API key)
+all = ["pypdf", "playwright", "anthropic"]
+
+[project.scripts]
+jobalert = "jobalert.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "jobalert.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["jobalert*"]
+
+[tool.setuptools.package-data]
+jobalert = ["catalog/*.json", "web/*.html"]

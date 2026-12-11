@@ -1,0 +1,935 @@
+{
+  "_help": "Skills the CV reader looks for and fit scoring uses. pattern: case-insensitive regex; category groups them in the UI. Roles list theirs in roles.json core_skills.",
+  "skills": [
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "pattern": "\\bjavascript\\b|\\becmascript\\b|\\bes6\\b",
+      "category": "language"
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "pattern": "\\btypescript\\b",
+      "category": "language"
+    },
+    {
+      "id": "python",
+      "name": "Python",
+      "pattern": "\\bpython\\b",
+      "category": "language"
+    },
+    {
+      "id": "java",
+      "name": "Java",
+      "pattern": "\\bjava\\b(?!\\s*script)",
+      "category": "language"
+    },
+    {
+      "id": "csharp",
+      "name": "C#",
+      "pattern": "c#|\\bc sharp\\b",
+      "category": "language"
+    },
+    {
+      "id": "cpp",
+      "name": "C++",
+      "pattern": "c\\+\\+|\\bcpp\\b",
+      "category": "language"
+    },
+    {
+      "id": "c_lang",
+      "name": "C",
+      "pattern": "\\bc programming\\b|\\bc language\\b|(?:^|[\\s,(/])c(?=[\\s,)/]|$)(?!#|\\+)",
+      "category": "language"
+    },
+    {
+      "id": "php",
+      "name": "PHP",
+      "pattern": "\\bphp\\b",
+      "category": "language"
+    },
+    {
+      "id": "golang",
+      "name": "Go",
+      "pattern": "\\bgolang\\b|\\bgo (?:lang|language|developer|programming)\\b",
+      "category": "language"
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "pattern": "\\bruby\\b",
+      "category": "language"
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "pattern": "\\brust\\b",
+      "category": "language"
+    },
+    {
+      "id": "kotlin",
+      "name": "Kotlin",
+      "pattern": "\\bkotlin\\b",
+      "category": "language"
+    },
+    {
+      "id": "swift",
+      "name": "Swift",
+      "pattern": "\\bswift\\b(?!ui)",
+      "category": "language"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "pattern": "\\bdart\\b",
+      "category": "language"
+    },
+    {
+      "id": "scala",
+      "name": "Scala",
+      "pattern": "\\bscala\\b",
+      "category": "language"
+    },
+    {
+      "id": "r_lang",
+      "name": "R",
+      "pattern": "\\br programming\\b|\\br language\\b|\\brstudio\\b|(?:^|[\\s,(/])r(?=[\\s,)/]|$)",
+      "category": "language"
+    },
+    {
+      "id": "sql",
+      "name": "SQL",
+      "pattern": "\\bsql\\b|\\bpl/?sql\\b|\\bt-?sql\\b",
+      "category": "language"
+    },
+    {
+      "id": "bash",
+      "name": "Bash / shell",
+      "pattern": "\\bbash\\b|\\bshell script\\w*|\\bzsh\\b",
+      "category": "language"
+    },
+    {
+      "id": "powershell",
+      "name": "PowerShell",
+      "pattern": "\\bpowershell\\b",
+      "category": "language"
+    },
+    {
+      "id": "react",
+      "name": "React",
+      "pattern": "\\breact(?:\\.?js)?\\b(?!\\s*native)",
+      "category": "frontend"
+    },
+    {
+      "id": "nextjs",
+      "name": "Next.js",
+      "pattern": "\\bnext\\.?js\\b",
+      "category": "frontend"
+    },
+    {
+      "id": "vue",
+      "name": "Vue",
+      "pattern": "\\bvue(?:\\.?js)?\\b|\\bnuxt\\b",
+      "category": "frontend"
+    },
+    {
+      "id": "angular",
+      "name": "Angular",
+      "pattern": "\\bangular(?:js)?\\b",
+      "category": "frontend"
+    },
+    {
+      "id": "svelte",
+      "name": "Svelte",
+      "pattern": "\\bsvelte(?:kit)?\\b",
+      "category": "frontend"
+    },
+    {
+      "id": "html_css",
+      "name": "HTML/CSS",
+      "pattern": "\\bhtml5?\\b|\\bcss3?\\b",
+      "category": "frontend"
+    },
+    {
+      "id": "tailwind",
+      "name": "Tailwind CSS",
+      "pattern": "\\btailwind\\b",
+      "category": "frontend"
+    },
+    {
+      "id": "bootstrap",
+      "name": "Bootstrap",
+      "pattern": "\\bbootstrap\\b",
+      "category": "frontend"
+    },
+    {
+      "id": "sass",
+      "name": "Sass",
+      "pattern": "\\bsass\\b|\\bscss\\b",
+      "category": "frontend"
+    },
+    {
+      "id": "redux",
+      "name": "Redux",
+      "pattern": "\\bredux\\b|\\bzustand\\b",
+      "category": "frontend"
+    },
+    {
+      "id": "jquery",
+      "name": "jQuery",
+      "pattern": "\\bjquery\\b",
+      "category": "frontend"
+    },
+    {
+      "id": "wordpress",
+      "name": "WordPress",
+      "pattern": "\\bwordpress\\b|\\bwoocommerce\\b",
+      "category": "frontend"
+    },
+    {
+      "id": "shopify",
+      "name": "Shopify",
+      "pattern": "\\bshopify\\b|\\bliquid\\b",
+      "category": "frontend"
+    },
+    {
+      "id": "nodejs",
+      "name": "Node.js",
+      "pattern": "\\bnode(?:\\.?js)?\\b",
+      "category": "backend"
+    },
+    {
+      "id": "express",
+      "name": "Express",
+      "pattern": "\\bexpress(?:\\.?js)?\\b",
+      "category": "backend"
+    },
+    {
+      "id": "nestjs",
+      "name": "NestJS",
+      "pattern": "\\bnest\\.?js\\b",
+      "category": "backend"
+    },
+    {
+      "id": "laravel",
+      "name": "Laravel",
+      "pattern": "\\blaravel\\b",
+      "category": "backend"
+    },
+    {
+      "id": "codeigniter",
+      "name": "CodeIgniter",
+      "pattern": "\\bcodeigniter\\b",
+      "category": "backend"
+    },
+    {
+      "id": "django",
+      "name": "Django",
+      "pattern": "\\bdjango\\b",
+      "category": "backend"
+    },
+    {
+      "id": "flask",
+      "name": "Flask",
+      "pattern": "\\bflask\\b",
+      "category": "backend"
+    },
+    {
+      "id": "fastapi",
+      "name": "FastAPI",
+      "pattern": "\\bfastapi\\b",
+      "category": "backend"
+    },
+    {
+      "id": "spring",
+      "name": "Spring / Spring Boot",
+      "pattern": "\\bspring(?: ?boot)?\\b",
+      "category": "backend"
+    },
+    {
+      "id": "dotnet",
+      "name": ".NET / ASP.NET",
+      "pattern": "\\.net\\b|\\basp\\.net\\b|\\bdot ?net\\b",
+      "category": "backend"
+    },
+    {
+      "id": "rails",
+      "name": "Ruby on Rails",
+      "pattern": "\\brails\\b",
+      "category": "backend"
+    },
+    {
+      "id": "rest_api",
+      "name": "REST APIs",
+      "pattern": "\\brest(?:ful)?(?: ?apis?)?\\b|\\bapis?\\b",
+      "category": "backend"
+    },
+    {
+      "id": "graphql",
+      "name": "GraphQL",
+      "pattern": "\\bgraphql\\b",
+      "category": "backend"
+    },
+    {
+      "id": "microservices",
+      "name": "Microservices",
+      "pattern": "\\bmicro-?services?\\b",
+      "category": "backend"
+    },
+    {
+      "id": "rabbitmq",
+      "name": "RabbitMQ",
+      "pattern": "\\brabbitmq\\b",
+      "category": "backend"
+    },
+    {
+      "id": "kafka",
+      "name": "Kafka",
+      "pattern": "\\bkafka\\b",
+      "category": "backend"
+    },
+    {
+      "id": "celery",
+      "name": "Celery",
+      "pattern": "\\bcelery\\b",
+      "category": "backend"
+    },
+    {
+      "id": "mysql",
+      "name": "MySQL",
+      "pattern": "\\bmysql\\b|\\bmariadb\\b",
+      "category": "database"
+    },
+    {
+      "id": "postgresql",
+      "name": "PostgreSQL",
+      "pattern": "\\bpostgre(?:s|sql)\\b",
+      "category": "database"
+    },
+    {
+      "id": "mongodb",
+      "name": "MongoDB",
+      "pattern": "\\bmongo(?:db)?\\b|\\bmongoose\\b",
+      "category": "database"
+    },
+    {
+      "id": "redis",
+      "name": "Redis",
+      "pattern": "\\bredis\\b",
+      "category": "database"
+    },
+    {
+      "id": "oracle",
+      "name": "Oracle DB",
+      "pattern": "\\boracle\\b",
+      "category": "database"
+    },
+    {
+      "id": "mssql",
+      "name": "SQL Server",
+      "pattern": "\\bms ?sql\\b|\\bsql server\\b",
+      "category": "database"
+    },
+    {
+      "id": "elasticsearch",
+      "name": "Elasticsearch",
+      "pattern": "\\belastic ?search\\b|\\belk\\b",
+      "category": "database"
+    },
+    {
+      "id": "firebase",
+      "name": "Firebase",
+      "pattern": "\\bfirebase\\b|\\bfirestore\\b",
+      "category": "database"
+    },
+    {
+      "id": "flutter",
+      "name": "Flutter",
+      "pattern": "\\bflutter\\b",
+      "category": "mobile"
+    },
+    {
+      "id": "android",
+      "name": "Android",
+      "pattern": "\\bandroid\\b",
+      "category": "mobile"
+    },
+    {
+      "id": "ios",
+      "name": "iOS",
+      "pattern": "\\bios\\b",
+      "category": "mobile"
+    },
+    {
+      "id": "react_native",
+      "name": "React Native",
+      "pattern": "\\breact native\\b",
+      "category": "mobile"
+    },
+    {
+      "id": "swiftui",
+      "name": "SwiftUI",
+      "pattern": "\\bswiftui\\b",
+      "category": "mobile"
+    },
+    {
+      "id": "jetpack_compose",
+      "name": "Jetpack Compose",
+      "pattern": "\\bjetpack compose\\b",
+      "category": "mobile"
+    },
+    {
+      "id": "ionic",
+      "name": "Ionic",
+      "pattern": "\\bionic\\b",
+      "category": "mobile"
+    },
+    {
+      "id": "playwright",
+      "name": "Playwright",
+      "pattern": "\\bplaywright\\b",
+      "category": "testing"
+    },
+    {
+      "id": "selenium",
+      "name": "Selenium",
+      "pattern": "\\bselenium\\b|\\bwebdriver\\b",
+      "category": "testing"
+    },
+    {
+      "id": "cypress",
+      "name": "Cypress",
+      "pattern": "\\bcypress\\b",
+      "category": "testing"
+    },
+    {
+      "id": "appium",
+      "name": "Appium",
+      "pattern": "\\bappium\\b",
+      "category": "testing"
+    },
+    {
+      "id": "postman",
+      "name": "Postman",
+      "pattern": "\\bpostman\\b|\\bnewman\\b",
+      "category": "testing"
+    },
+    {
+      "id": "api_testing",
+      "name": "API testing",
+      "pattern": "\\bapi test\\w*|\\brest assured\\b|\\bsupertest\\b",
+      "category": "testing"
+    },
+    {
+      "id": "manual_testing",
+      "name": "Manual testing",
+      "pattern": "\\bmanual test\\w*|\\bexploratory test\\w*|\\btest cases?\\b",
+      "category": "testing"
+    },
+    {
+      "id": "test_automation",
+      "name": "Test automation",
+      "pattern": "\\btest automation\\b|\\bautomat(?:ion|ed) test\\w*|\\bsdet\\b",
+      "category": "testing"
+    },
+    {
+      "id": "jmeter",
+      "name": "JMeter / load testing",
+      "pattern": "\\bjmeter\\b|\\bk6\\b|\\bload test\\w*|\\bperformance test\\w*",
+      "category": "testing"
+    },
+    {
+      "id": "jest",
+      "name": "Jest / Vitest",
+      "pattern": "\\bjest\\b|\\bvitest\\b|\\bmocha\\b|\\bchai\\b",
+      "category": "testing"
+    },
+    {
+      "id": "cucumber",
+      "name": "Cucumber / BDD",
+      "pattern": "\\bcucumber\\b|\\bbdd\\b|\\bgherkin\\b",
+      "category": "testing"
+    },
+    {
+      "id": "testng",
+      "name": "TestNG / JUnit",
+      "pattern": "\\btestng\\b|\\bjunit\\b|\\bpytest\\b",
+      "category": "testing"
+    },
+    {
+      "id": "katalon",
+      "name": "Katalon",
+      "pattern": "\\bkatalon\\b",
+      "category": "testing"
+    },
+    {
+      "id": "webdriverio",
+      "name": "WebdriverIO",
+      "pattern": "\\bwebdriverio\\b|\\bwdio\\b",
+      "category": "testing"
+    },
+    {
+      "id": "testrail",
+      "name": "TestRail",
+      "pattern": "\\btestrail\\b|\\bzephyr\\b|\\bxray\\b",
+      "category": "testing"
+    },
+    {
+      "id": "istqb",
+      "name": "ISTQB",
+      "pattern": "\\bistqb\\b|\\bctfl\\b",
+      "category": "testing"
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "pattern": "\\bgit\\b|\\bgithub\\b|\\bgitlab\\b|\\bbitbucket\\b",
+      "category": "devops"
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "pattern": "\\bdocker\\b|\\bcontainers?\\b",
+      "category": "devops"
+    },
+    {
+      "id": "kubernetes",
+      "name": "Kubernetes",
+      "pattern": "\\bkubernetes\\b|\\bk8s\\b|\\bhelm\\b",
+      "category": "devops"
+    },
+    {
+      "id": "aws",
+      "name": "AWS",
+      "pattern": "\\baws\\b|\\bamazon web services\\b|\\bec2\\b|\\blambda\\b",
+      "category": "devops"
+    },
+    {
+      "id": "azure",
+      "name": "Azure",
+      "pattern": "\\bazure\\b",
+      "category": "devops"
+    },
+    {
+      "id": "gcp",
+      "name": "Google Cloud",
+      "pattern": "\\bgcp\\b|\\bgoogle cloud\\b",
+      "category": "devops"
+    },
+    {
+      "id": "terraform",
+      "name": "Terraform",
+      "pattern": "\\bterraform\\b|\\bpulumi\\b",
+      "category": "devops"
+    },
+    {
+      "id": "ansible",
+      "name": "Ansible",
+      "pattern": "\\bansible\\b",
+      "category": "devops"
+    },
+    {
+      "id": "linux",
+      "name": "Linux",
+      "pattern": "\\blinux\\b|\\bubuntu\\b|\\bcentos\\b|\\brhel\\b",
+      "category": "devops"
+    },
+    {
+      "id": "cicd",
+      "name": "CI/CD",
+      "pattern": "\\bci ?/ ?cd\\b|\\bcontinuous (?:integration|delivery|deployment)\\b",
+      "category": "devops"
+    },
+    {
+      "id": "jenkins",
+      "name": "Jenkins",
+      "pattern": "\\bjenkins\\b",
+      "category": "devops"
+    },
+    {
+      "id": "github_actions",
+      "name": "GitHub Actions",
+      "pattern": "\\bgithub actions\\b|\\bgitlab ci\\b",
+      "category": "devops"
+    },
+    {
+      "id": "prometheus",
+      "name": "Prometheus / Grafana",
+      "pattern": "\\bprometheus\\b|\\bgrafana\\b",
+      "category": "devops"
+    },
+    {
+      "id": "nginx",
+      "name": "Nginx",
+      "pattern": "\\bnginx\\b|\\bapache\\b",
+      "category": "devops"
+    },
+    {
+      "id": "excel",
+      "name": "Excel",
+      "pattern": "\\bexcel\\b|\\bspreadsheets?\\b|\\bgoogle sheets\\b",
+      "category": "data"
+    },
+    {
+      "id": "power_bi",
+      "name": "Power BI",
+      "pattern": "\\bpower ?bi\\b|\\bdax\\b",
+      "category": "data"
+    },
+    {
+      "id": "tableau",
+      "name": "Tableau",
+      "pattern": "\\btableau\\b",
+      "category": "data"
+    },
+    {
+      "id": "looker",
+      "name": "Looker",
+      "pattern": "\\blooker\\b|\\bdata studio\\b",
+      "category": "data"
+    },
+    {
+      "id": "google_analytics",
+      "name": "Google Analytics",
+      "pattern": "\\bgoogle analytics\\b|\\bga4\\b",
+      "category": "data"
+    },
+    {
+      "id": "pandas",
+      "name": "pandas",
+      "pattern": "\\bpandas\\b",
+      "category": "data"
+    },
+    {
+      "id": "numpy",
+      "name": "NumPy",
+      "pattern": "\\bnumpy\\b",
+      "category": "data"
+    },
+    {
+      "id": "statistics",
+      "name": "Statistics",
+      "pattern": "\\bstatistic\\w*\\b|\\bhypothesis test\\w*|\\bregression analysis\\b",
+      "category": "data"
+    },
+    {
+      "id": "spark",
+      "name": "Spark",
+      "pattern": "\\bspark\\b|\\bpyspark\\b|\\bdatabricks\\b",
+      "category": "data"
+    },
+    {
+      "id": "airflow",
+      "name": "Airflow",
+      "pattern": "\\bairflow\\b",
+      "category": "data"
+    },
+    {
+      "id": "dbt",
+      "name": "dbt",
+      "pattern": "\\bdbt\\b",
+      "category": "data"
+    },
+    {
+      "id": "bigquery",
+      "name": "BigQuery",
+      "pattern": "\\bbigquery\\b",
+      "category": "data"
+    },
+    {
+      "id": "snowflake",
+      "name": "Snowflake",
+      "pattern": "\\bsnowflake\\b|\\bredshift\\b",
+      "category": "data"
+    },
+    {
+      "id": "hadoop",
+      "name": "Hadoop",
+      "pattern": "\\bhadoop\\b|\\bhive\\b",
+      "category": "data"
+    },
+    {
+      "id": "pytorch",
+      "name": "PyTorch",
+      "pattern": "\\bpytorch\\b|\\btorch\\b",
+      "category": "ml"
+    },
+    {
+      "id": "tensorflow",
+      "name": "TensorFlow / Keras",
+      "pattern": "\\btensorflow\\b|\\bkeras\\b",
+      "category": "ml"
+    },
+    {
+      "id": "scikit_learn",
+      "name": "scikit-learn",
+      "pattern": "\\bscikit[- ]?learn\\b|\\bsklearn\\b",
+      "category": "ml"
+    },
+    {
+      "id": "nlp",
+      "name": "NLP",
+      "pattern": "\\bnlp\\b|\\bnatural language\\b|\\btransformers\\b|\\bbert\\b",
+      "category": "ml"
+    },
+    {
+      "id": "computer_vision",
+      "name": "Computer vision",
+      "pattern": "\\bcomputer vision\\b|\\bopencv\\b|\\byolo\\b|\\bimage processing\\b",
+      "category": "ml"
+    },
+    {
+      "id": "llm",
+      "name": "LLMs / GenAI",
+      "pattern": "\\bllms?\\b|\\bgpt\\b|\\blangchain\\b|\\bgenerative ai\\b|\\brag\\b|\\bhugging ?face\\b|\\bprompt engineering\\b",
+      "category": "ml"
+    },
+    {
+      "id": "mlops",
+      "name": "MLOps",
+      "pattern": "\\bmlops\\b|\\bmlflow\\b|\\bkubeflow\\b",
+      "category": "ml"
+    },
+    {
+      "id": "figma",
+      "name": "Figma",
+      "pattern": "\\bfigma\\b",
+      "category": "design"
+    },
+    {
+      "id": "adobe_xd",
+      "name": "Adobe XD",
+      "pattern": "\\badobe xd\\b|\\bxd\\b",
+      "category": "design"
+    },
+    {
+      "id": "sketch_app",
+      "name": "Sketch",
+      "pattern": "\\bsketch app\\b|\\bsketch\\b",
+      "category": "design"
+    },
+    {
+      "id": "prototyping",
+      "name": "Prototyping",
+      "pattern": "\\bprototyp\\w*",
+      "category": "design"
+    },
+    {
+      "id": "user_research",
+      "name": "User research / usability",
+      "pattern": "\\buser research\\b|\\busability\\b|\\buser interviews?\\b|\\bpersonas?\\b",
+      "category": "design"
+    },
+    {
+      "id": "wireframing",
+      "name": "Wireframing",
+      "pattern": "\\bwireframe\\w*",
+      "category": "design"
+    },
+    {
+      "id": "design_systems",
+      "name": "Design systems",
+      "pattern": "\\bdesign systems?\\b|\\bcomponent librar\\w*",
+      "category": "design"
+    },
+    {
+      "id": "illustrator",
+      "name": "Illustrator",
+      "pattern": "\\billustrator\\b",
+      "category": "design"
+    },
+    {
+      "id": "photoshop",
+      "name": "Photoshop",
+      "pattern": "\\bphotoshop\\b",
+      "category": "design"
+    },
+    {
+      "id": "blender",
+      "name": "Blender / 3D",
+      "pattern": "\\bblender\\b|\\bmaya\\b|\\b3ds max\\b",
+      "category": "design"
+    },
+    {
+      "id": "agile",
+      "name": "Agile",
+      "pattern": "\\bagile\\b|\\bkanban\\b",
+      "category": "product"
+    },
+    {
+      "id": "scrum",
+      "name": "Scrum",
+      "pattern": "\\bscrum\\b|\\bsprints?\\b",
+      "category": "product"
+    },
+    {
+      "id": "jira",
+      "name": "Jira",
+      "pattern": "\\bjira\\b|\\bconfluence\\b",
+      "category": "product"
+    },
+    {
+      "id": "product_management",
+      "name": "Product management",
+      "pattern": "\\bproduct management\\b|\\bproduct roadmap\\b|\\bprd\\b",
+      "category": "product"
+    },
+    {
+      "id": "roadmapping",
+      "name": "Roadmapping / prioritization",
+      "pattern": "\\broadmap\\w*|\\bprioriti[sz]ation\\b|\\bokrs?\\b",
+      "category": "product"
+    },
+    {
+      "id": "user_stories",
+      "name": "User stories / backlog",
+      "pattern": "\\buser stor(?:y|ies)\\b|\\bbacklog\\b|\\bacceptance criteria\\b",
+      "category": "product"
+    },
+    {
+      "id": "analytics",
+      "name": "Product analytics",
+      "pattern": "\\bmixpanel\\b|\\bamplitude\\b|\\bproduct analytics\\b|\\ba/b test\\w*",
+      "category": "product"
+    },
+    {
+      "id": "requirements",
+      "name": "Requirements analysis",
+      "pattern": "\\brequirements? (?:gathering|analysis|elicitation)\\b|\\bbrd\\b|\\bsrs\\b|\\bfrd\\b",
+      "category": "product"
+    },
+    {
+      "id": "uml_bpmn",
+      "name": "UML / BPMN",
+      "pattern": "\\buml\\b|\\bbpmn\\b|\\bflowcharts?\\b|\\bvisio\\b",
+      "category": "product"
+    },
+    {
+      "id": "odoo",
+      "name": "Odoo",
+      "pattern": "\\bodoo\\b",
+      "category": "product"
+    },
+    {
+      "id": "sap",
+      "name": "SAP",
+      "pattern": "\\bsap\\b",
+      "category": "product"
+    },
+    {
+      "id": "windows_server",
+      "name": "Windows Server",
+      "pattern": "\\bwindows server\\b",
+      "category": "infra"
+    },
+    {
+      "id": "networking",
+      "name": "Networking",
+      "pattern": "\\bnetworking\\b|\\btcp/?ip\\b|\\bdns\\b|\\bdhcp\\b|\\blan\\b|\\bvlan\\b|\\brouting\\b|\\bswitching\\b",
+      "category": "infra"
+    },
+    {
+      "id": "ccna",
+      "name": "CCNA / CCNP",
+      "pattern": "\\bccn[ap]\\b|\\bcisco\\b",
+      "category": "infra"
+    },
+    {
+      "id": "mikrotik",
+      "name": "MikroTik",
+      "pattern": "\\bmikrotik\\b",
+      "category": "infra"
+    },
+    {
+      "id": "active_directory",
+      "name": "Active Directory",
+      "pattern": "\\bactive directory\\b|\\bgroup policy\\b",
+      "category": "infra"
+    },
+    {
+      "id": "office365",
+      "name": "Microsoft 365",
+      "pattern": "\\boffice ?365\\b|\\bmicrosoft 365\\b|\\bexchange server\\b",
+      "category": "infra"
+    },
+    {
+      "id": "vmware",
+      "name": "VMware / virtualization",
+      "pattern": "\\bvmware\\b|\\besxi\\b|\\bhyper-?v\\b|\\bproxmox\\b",
+      "category": "infra"
+    },
+    {
+      "id": "firewall",
+      "name": "Firewalls / VPN",
+      "pattern": "\\bfirewalls?\\b|\\bfortigate\\b|\\bpfsense\\b|\\bvpn\\b",
+      "category": "infra"
+    },
+    {
+      "id": "siem",
+      "name": "SIEM / SOC",
+      "pattern": "\\bsiem\\b|\\bsplunk\\b|\\bqradar\\b|\\bwazuh\\b|\\bsoc\\b",
+      "category": "security"
+    },
+    {
+      "id": "penetration_testing",
+      "name": "Penetration testing",
+      "pattern": "\\bpenetration test\\w*|\\bpen ?test\\w*|\\bvapt\\b|\\bkali\\b|\\bmetasploit\\b|\\bnmap\\b",
+      "category": "security"
+    },
+    {
+      "id": "owasp",
+      "name": "OWASP / web security",
+      "pattern": "\\bowasp\\b|\\bxss\\b|\\bsql injection\\b",
+      "category": "security"
+    },
+    {
+      "id": "burp_suite",
+      "name": "Burp Suite",
+      "pattern": "\\bburp\\b",
+      "category": "security"
+    },
+    {
+      "id": "iso27001",
+      "name": "ISO 27001 / GRC",
+      "pattern": "\\biso ?27001\\b|\\bgrc\\b|\\bnist\\b|\\bpci[- ]dss\\b",
+      "category": "security"
+    },
+    {
+      "id": "cloud_security",
+      "name": "Cloud security",
+      "pattern": "\\bcloud security\\b|\\biam\\b",
+      "category": "security"
+    },
+    {
+      "id": "dsa",
+      "name": "Data structures & algorithms",
+      "pattern": "\\bdata structures?\\b|\\balgorithms?\\b|\\bproblem solving\\b|\\bcompetitive programming\\b|\\bcodeforces\\b|\\bleetcode\\b",
+      "category": "cs"
+    },
+    {
+      "id": "oop",
+      "name": "OOP / design patterns",
+      "pattern": "\\boop\\b|\\bobject[- ]oriented\\b|\\bdesign patterns?\\b|\\bsolid\\b",
+      "category": "cs"
+    },
+    {
+      "id": "unity",
+      "name": "Unity",
+      "pattern": "\\bunity(?: ?3d)?\\b",
+      "category": "game"
+    },
+    {
+      "id": "unreal",
+      "name": "Unreal Engine",
+      "pattern": "\\bunreal\\b",
+      "category": "game"
+    },
+    {
+      "id": "game_design",
+      "name": "Game design",
+      "pattern": "\\bgame design\\b|\\blevel design\\b|\\bgameplay\\b",
+      "category": "game"
+    }
+  ]
+}

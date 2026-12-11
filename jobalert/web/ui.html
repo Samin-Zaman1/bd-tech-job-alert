@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SQA Job Alert</title>
+<link rel="icon" href="data:,">
+<title>Job Alert</title>
 <style>
 :root {
   --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f1f3f6; --border: #e3e6eb; --border-strong: #cfd4dc;
@@ -215,6 +216,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); box-sha
   display: flex; align-items: center; gap: 14px; padding: 10px 10px 10px 18px; border-radius: 12px;
   background: var(--text); color: var(--bg); box-shadow: 0 8px 30px rgba(0,0,0,.25); z-index: 20;
 }
+.savebar:not(.show) { visibility: hidden; transition: transform .2s ease, visibility 0s .2s; }
 .savebar.show { transform: translate(-50%, 0); }
 .savebar .btn { box-shadow: none; }
 .savebar .btn.ghost { color: var(--bg); }
@@ -237,6 +239,39 @@ pre.log {
 pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .ts { color: var(--faint); }
 
 .li-session { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--surface-2); border-radius: 8px; padding: 10px 12px; }
+
+/* ---------- Profile ---------- */
+.welcome { background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 16px; }
+.welcome h2 { margin: 0 0 4px; font-size: 16px; }
+.welcome p { margin: 0; color: var(--muted); }
+.step { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; margin-right: 8px; vertical-align: 1px; }
+.dropzone { border: 1.5px dashed var(--border-strong); border-radius: 10px; padding: 22px; text-align: center; color: var(--muted); cursor: pointer; }
+.dropzone:hover, .dropzone.over { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.dropzone b { color: var(--accent); }
+.cv-result { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; display: grid; gap: 6px; font-size: 13.5px; }
+.cv-result .k { color: var(--muted); }
+.role-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.role { text-align: left; border: 1px solid var(--border); background: var(--surface); border-radius: 9px; padding: 10px 12px; cursor: pointer; display: grid; gap: 2px; }
+.role:hover { border-color: var(--border-strong); }
+.role .n { font-weight: 600; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.role .d { color: var(--muted); font-size: 12.5px; line-height: 1.4; }
+.role[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+.pill.suggest { background: var(--green-soft); color: var(--green); font-weight: 500; }
+.choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.choice { height: 30px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--border-strong); background: var(--surface); cursor: pointer; font-size: 13px; font-weight: 500; color: var(--muted); }
+.choice:hover { color: var(--text); }
+.choice[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.choice.add::before { content: "+ "; }
+.preview { display: grid; gap: 12px; font-size: 13.5px; }
+.preview .k { color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 4px; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; }
+.tag { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12.5px; }
+.tag.plus { color: var(--green); } .tag.minus { color: var(--red); }
+.ai-focus { border-left: 3px solid var(--violet); padding: 6px 12px; color: var(--text); background: var(--violet-soft); border-radius: 0 8px 8px 0; }
+.profile-actions { display: flex; align-items: center; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
+.stack { display: grid; gap: 16px; }
+.stack[hidden] { display: none; }
+.profile-actions .hint { color: var(--muted); font-size: 13px; margin-right: auto; }
 
 /* ---------- Companies ---------- */
 .add-row { display: grid; grid-template-columns: 1.6fr 1fr auto; gap: 10px; }
@@ -297,10 +332,11 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
   <div class="bar">
     <div class="brand">
       <div class="brand-mark"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
-      <span>SQA Job Alert</span>
+      <span>Job Alert</span>
     </div>
     <nav role="tablist">
       <button role="tab" data-view="jobs" aria-selected="true">Jobs</button>
+      <button role="tab" data-view="profile" aria-selected="false">Profile</button>
       <button role="tab" data-view="companies" aria-selected="false">Companies</button>
       <button role="tab" data-view="settings" aria-selected="false">Settings</button>
       <button role="tab" data-view="schedule" aria-selected="false">Schedule &amp; log</button>
@@ -350,6 +386,110 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
     <div class="list" id="jobList"></div>
   </section>
 
+  <!-- ================= Profile ================= -->
+  <section class="view" id="view-profile" hidden>
+    <div class="welcome" id="welcome" hidden>
+      <h2>Set up your job search</h2>
+      <p>Tell it what you're looking for and it builds the search for you: keywords for every job site, filters that keep look-alike jobs out, and a fit score that puts the jobs closest to your CV first. A CV helps, but you can skip it.</p>
+    </div>
+    <div class="page-head">
+      <div><h1>Your profile</h1><p>What you're looking for. Saving rebuilds your search; notifications, companies and sessions are kept.</p></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2><span class="step">1</span>Your CV <span style="color:var(--faint);font-weight:400">(optional)</span></h2><p>Read on this computer to find your skills, years of experience and the roles you fit. It isn't saved or uploaded anywhere.</p></div>
+      <div class="card-body">
+        <label class="dropzone" id="cvDrop">
+          <input type="file" id="cvFile" accept=".pdf,.docx,.txt,.md" hidden>
+          <div><b>Choose your CV</b> or drop it here</div>
+          <div class="hint">PDF, Word (.docx) or text</div>
+        </label>
+        <details>
+          <summary style="cursor:pointer;color:var(--muted);font-size:13px">Or paste its text</summary>
+          <div style="display:grid;gap:8px;margin-top:8px">
+            <textarea id="cvPaste" rows="6" placeholder="Paste your CV here"></textarea>
+            <div><button class="btn" id="cvPasteBtn" type="button">Read this text</button></div>
+          </div>
+        </details>
+        <div class="cv-result" id="cvResult" hidden></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2><span class="step">2</span>Roles</h2><p>Pick every role you'd apply for. Each brings its own job titles and keeps its own look-alikes out (a Frontend search drops "Business Developer").</p></div>
+      <div class="card-body"><div class="role-grid" id="roleGrid"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2><span class="step">3</span>Experience and skills</h2><p>Your level sets how many years a job may ask for; your skills rank the jobs that mention them first.</p></div>
+      <div class="card-body">
+        <div class="grid2">
+          <div class="field">
+            <span class="label">Level</span>
+            <div class="seg" id="levelSeg"></div>
+          </div>
+          <div class="field">
+            <label for="pMaxYears">Most years of experience a job may ask</label>
+            <input type="number" id="pMaxYears" min="0" max="30">
+            <div class="hint" id="pMaxHint"></div>
+          </div>
+        </div>
+        <div class="field">
+          <span class="label">Your skills</span>
+          <div class="choices" id="skillChoices"></div>
+          <div style="margin-top:8px;max-width:340px">
+            <input type="text" id="skillAdd" list="skillList" placeholder="Add a skill, e.g. React">
+            <datalist id="skillList"></datalist>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2><span class="step">4</span>Where and what kind of company</h2><p>All optional.</p></div>
+      <div class="card-body">
+        <div class="field">
+          <span class="label">Cities</span>
+          <div class="choices" id="cityChoices"></div>
+          <div class="hint">Used for the LinkedIn hiring-post searches. None picked: Bangladesh and Dhaka.</div>
+        </div>
+        <div class="field">
+          <span class="label">Industries you'd like</span>
+          <div class="choices" id="industryChoices"></div>
+          <div class="hint">Jobs that mention them rank a little higher; nothing is left out.</div>
+        </div>
+        <div class="toggle-row">
+          <div><div class="t">Remote jobs from abroad</div><div class="d">Also search remote boards for roles people in Bangladesh can apply for (the Global board).</div></div>
+          <label class="switch"><input type="checkbox" id="pRemote"><span></span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="aiCard" hidden>
+      <div class="card-head"><h2>AI suggestions</h2><p>Claude reads your CV and suggests roles, skills and the job titles employers use for people like you. You choose what to add.</p></div>
+      <div class="card-body" id="aiBody"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2><span class="step">5</span>Your own keywords</h2><p>Job titles to search for besides your roles' own, and keywords you never want searched.</p></div>
+      <div class="card-body grid2">
+        <div class="field"><span class="label">Also search for</span><div class="chips" data-store="prof" data-path="extra_keywords"></div></div>
+        <div class="field"><span class="label">Never search for</span><div class="chips" data-store="prof" data-path="blocked_keywords"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Your search</h2><p>What saving will build, from the choices above.</p></div>
+      <div class="card-body"><div class="preview" id="pPreview"><span style="color:var(--faint)">Pick at least one role.</span></div></div>
+    </div>
+
+    <div class="profile-actions">
+      <span class="hint" id="pState"></span>
+      <button class="btn" id="pReset" type="button">Undo changes</button>
+      <button class="btn primary" id="pSave" type="button">Save and build my search</button>
+    </div>
+  </section>
+
   <!-- ================= Companies ================= -->
   <section class="view" id="view-companies" hidden>
     <div class="page-head">
@@ -359,7 +499,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
     <div class="card">
       <div class="card-body">
         <div class="toggle-row">
-          <div><div class="t">Check company pages</div><div class="d">SQA roles found here go into your Jobs list and alerts like any other source.</div></div>
+          <div><div class="t">Check company pages</div><div class="d">Matching roles found here go into your Jobs list and alerts like any other source.</div></div>
           <label class="switch"><input type="checkbox" data-path="sources.companies"><span></span></label>
         </div>
         <div class="grid2" data-show="sources.companies">
@@ -415,7 +555,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
           <div class="field">
             <label for="bdcat">IT category IDs</label>
             <input type="text" id="bdcat" data-path="bdjobs.it_category_ids" data-type="intlist">
-            <div class="hint">Comma-separated. Vague "QA" titles are kept when the posting is in one of these categories (8 = IT &amp; Telecommunication).</div>
+            <div class="hint">Comma-separated. Vague titles ("QA", "Developer") are kept when the posting is in one of these categories (8 = IT &amp; Telecommunication).</div>
           </div>
         </div>
         <div class="toggle-row sub">
@@ -452,7 +592,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
             <div class="field">
               <label for="liPages">Maximum pages</label>
               <input type="number" id="liPages" min="1" max="20" data-path="linkedin.max_pages" data-type="int">
-              <div class="hint">10 results per page. Stops early once two pages in a row have no QA jobs.</div>
+              <div class="hint">10 results per page. Stops early once two pages in a row have no matching jobs.</div>
             </div>
             <div class="field">
               <label for="liDelay">Delay between pages (seconds)</label>
@@ -468,7 +608,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
         <div class="sub field" data-show="sources.skilljobs">
           <span class="label">skill.jobs searches</span>
           <div class="chips" data-path="skilljobs.searches"></div>
-          <div class="hint">Each search returns every matching job; your filters then keep the QA ones.</div>
+          <div class="hint">Each search returns every matching job; your filters then keep the ones you want.</div>
         </div>
         <div class="toggle-row sub">
           <div><div class="t">NextJobz</div><div class="d">Bangladeshi job board.</div></div>
@@ -488,7 +628,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
           </div>
         </div>
         <div class="toggle-row sub">
-          <div><div class="t">LinkedIn hiring posts</div><div class="d">“We’re hiring an SQA engineer…” posts, read with your own LinkedIn login.</div></div>
+          <div><div class="t">LinkedIn hiring posts</div><div class="d">“We’re hiring…” posts for your roles, read with your own LinkedIn login.</div></div>
           <label class="switch"><input type="checkbox" data-path="sources.linkedin_posts"><span></span></label>
         </div>
         <div style="display:grid;gap:16px" data-show="sources.linkedin_posts">
@@ -500,7 +640,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
           <div class="field">
             <span class="label">Post searches</span>
             <div class="chips" data-path="linkedin_posts.queries"></div>
-            <div class="hint">Each one is a search of the past week's posts. Posts are kept only if they mention a place in Bangladesh, are hiring (not #OpenToWork), and name a QA role your filters accept.</div>
+            <div class="hint">Each one is a search of the past week's posts. Posts are kept only if they mention a place in Bangladesh, are hiring (not #OpenToWork), and name a role your filters accept.</div>
           </div>
           <div class="grid2">
             <div class="field">
@@ -537,7 +677,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
     </div>
 
     <div class="card">
-      <div class="card-head"><h2>Global remote jobs</h2><p>Remote SQA roles anywhere in the world, on the Global board.</p></div>
+      <div class="card-head"><h2>Global remote jobs</h2><p>Remote roles anywhere in the world that people in Bangladesh can apply for, on the Global board.</p></div>
       <div class="card-body">
         <div class="toggle-row">
           <div><div class="t">Search for global remote jobs</div><div class="d">Each job shows who can apply. Most “remote” roles are limited to one country or region.</div></div>
@@ -561,7 +701,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
             <label class="switch"><input type="checkbox" data-path="global.linkedin.enabled"><span></span></label>
           </div>
           <div class="toggle-row sub">
-            <div><div class="t">Himalayas</div><div class="d">Remote job board that lists location restrictions for every job. Your searches find roles open to Bangladesh; the worldwide searches then page through every remote QA role until the results stop being QA.</div></div>
+            <div><div class="t">Himalayas</div><div class="d">Remote job board that lists location restrictions for every job. Your searches find roles open to Bangladesh; the worldwide searches then page through every remote role in your field until the results drift off-topic.</div></div>
             <label class="switch"><input type="checkbox" data-path="global.himalayas.enabled"><span></span></label>
           </div>
           <div class="field" data-show="global.himalayas.enabled">
@@ -582,19 +722,19 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
             <div class="chips" data-path="global.jobicy.tags"></div>
           </div>
           <div class="toggle-row sub">
-            <div><div class="t">RemoteOK</div><div class="d">Its latest remote postings, filtered to QA roles.</div></div>
+            <div><div class="t">RemoteOK</div><div class="d">Its latest remote postings, filtered to your roles.</div></div>
             <label class="switch"><input type="checkbox" data-path="global.remoteok.enabled"><span></span></label>
           </div>
           <div class="toggle-row sub">
-            <div><div class="t">Working Nomads</div><div class="d">Its latest remote postings, filtered to QA roles.</div></div>
+            <div><div class="t">Working Nomads</div><div class="d">Its latest remote postings, filtered to your roles.</div></div>
             <label class="switch"><input type="checkbox" data-path="global.workingnomads.enabled"><span></span></label>
           </div>
           <div class="toggle-row sub">
-            <div><div class="t">We Work Remotely</div><div class="d">Its latest remote postings, filtered to QA roles.</div></div>
+            <div><div class="t">We Work Remotely</div><div class="d">Its latest remote postings, filtered to your roles.</div></div>
             <label class="switch"><input type="checkbox" data-path="global.weworkremotely.enabled"><span></span></label>
           </div>
           <div class="toggle-row sub">
-            <div><div class="t">Remotive</div><div class="d">Its latest remote postings, filtered to QA roles.</div></div>
+            <div><div class="t">Remotive</div><div class="d">Its latest remote postings, filtered to your roles.</div></div>
             <label class="switch"><input type="checkbox" data-path="global.remotive.enabled"><span></span></label>
           </div>
           <div class="toggle-row sub">
@@ -610,7 +750,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
             <div class="chips" data-path="global.workable.worldwide_queries"></div>
           </div>
           <div class="toggle-row sub">
-            <div><div class="t">Remote First Jobs</div><div class="d">Every job in its QA category, from its public API (a few hundred), each with the countries it hires in.</div></div>
+            <div><div class="t">Remote First Jobs</div><div class="d">Every job in its matching category, from its public API (a few hundred), each with the countries it hires in.</div></div>
             <label class="switch"><input type="checkbox" data-path="global.remotefirstjobs.enabled"><span></span></label>
           </div>
         </div>
@@ -628,7 +768,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
             <input type="password" id="jgCookie" autocomplete="off" spellcheck="false" placeholder="Paste the Cookie header here" data-path="jobgether.cookie">
             <div class="hint">Reuses the browser you're already logged in with, so you don't need the login button. On jobgether.com/talent/matches press F12 → Network → reload → click the “matches” request → Request Headers → copy the value of <b>cookie</b>. Paste a fresh one when it expires (you'll be notified). Stored only in config.json on this computer.</div>
           </div>
-          <div class="hint" style="margin-top:-8px">Without a cookie, uses your account through a separate Chrome profile in this folder. Remote matches go on the Global board, labelled with who can apply (the “Only keep roles open to Bangladesh” switch applies); hybrid and on-site matches in Bangladesh go on the Bangladesh board. Only QA roles your filters accept are kept.</div>
+          <div class="hint" style="margin-top:-8px">Without a cookie, uses your account through a separate Chrome profile in this folder. Remote matches go on the Global board, labelled with who can apply (only roles open to Bangladesh are kept); hybrid and on-site matches in Bangladesh go on the Bangladesh board. Only roles your filters accept are kept.</div>
           <div class="grid2">
             <div class="field">
               <label for="jgEvery">Read matches every (hours)</label>
@@ -638,7 +778,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
             <div class="field">
               <label for="jgMax">Most offers to open per check</label>
               <input type="number" id="jgMax" min="1" max="200" data-path="jobgether.max_offers" data-type="int">
-              <div class="hint">Only offers whose title looks like QA are opened.</div>
+              <div class="hint">Only offers whose title matches your roles are opened.</div>
             </div>
           </div>
         </div>
@@ -646,16 +786,18 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
     </div>
 
     <div class="card">
-      <div class="card-head"><h2>Filters</h2><p>Regular expressions (case-insensitive) that decide which postings are real software-testing jobs.</p></div>
+      <div class="card-head"><h2>Filters</h2><p>Regular expressions (case-insensitive) that decide which postings are jobs you want.</p></div>
       <div class="card-body">
         <div class="tester">
           <div class="row">
-            <input type="text" id="tTitle" placeholder="Try a job title, e.g. QA Executive">
+            <input type="text" id="tTitle" placeholder="Try a job title, e.g. React Developer">
             <input type="text" id="tCompany" placeholder="Company, e.g. Acme Garments Ltd">
             <label class="cb"><input type="checkbox" id="tIT"> Bdjobs IT category</label>
           </div>
           <div class="verdict" id="verdict"><span style="color:var(--faint)">Type a title to see whether it would be kept, using the filters below (including unsaved edits).</span></div>
         </div>
+        <div class="hint" id="roleFiltersNote" hidden>Title filters come from the roles in your <a href="#profile" data-goto="profile">profile</a> (catalog/roles.json). The settings below apply to every role.</div>
+        <div id="handFilters" class="stack">
         <div class="field">
           <label for="fStrong">Strong title — always kept</label>
           <textarea id="fStrong" rows="4" data-path="filters.strong_title" data-regex></textarea>
@@ -663,6 +805,7 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
         <div class="field">
           <label for="fWeak">Weak title — kept only for IT category or tech company</label>
           <textarea id="fWeak" rows="2" data-path="filters.weak_title" data-regex></textarea>
+        </div>
         </div>
         <div class="field">
           <label for="fTech">Tech company — company names that look like software firms</label>
@@ -677,6 +820,17 @@ pre.log .w { color: var(--amber); } pre.log .e { color: var(--red); } pre.log .t
           <label for="fYears">Most years of experience asked</label>
           <input type="number" id="fYears" min="0" max="15" data-path="filters.max_years" data-type="int">
           <div class="hint">Jobs asking for more are skipped (entry-level up to this is kept). Jobs that don't say are kept.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>AI suggestions (optional)</h2><p>Claude reads your CV on the Profile page and suggests roles, skills and job titles to add. Everything else works without it.</p></div>
+      <div class="card-body">
+        <div class="field">
+          <label for="aiKey">Claude API key</label>
+          <div class="secret"><input type="password" id="aiKey" data-path="ai.api_key" autocomplete="off" placeholder="sk-ant-…"><button type="button">Show</button></div>
+          <div class="hint">From console.anthropic.com, or leave empty if you've signed in with <code>ant auth login</code> or set ANTHROPIC_API_KEY. Needs <code>py -m pip install anthropic</code>. Your CV text is sent to Anthropic only when you ask for suggestions.</div>
         </div>
       </div>
     </div>
@@ -765,7 +919,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 async function api(path, body) {
   const opts = body === undefined ? {} : {
     method: "POST", body: JSON.stringify(body),
-    headers: { "Content-Type": "application/json", "X-Requested-With": "sqa-ui" },
+    headers: { "Content-Type": "application/json", "X-Requested-With": "jobalert-ui" },
   };
   const res = await fetch(path, opts);
   const data = await res.json().catch(() => ({}));
@@ -1249,7 +1403,7 @@ async function loadConfig() {
 }
 
 function fillForm() {
-  $$("[data-path]").forEach(el => {
+  $$("[data-path]:not([data-store])").forEach(el => {
     const v = getPath(cfg, el.dataset.path);
     if (el.classList.contains("chips")) return renderChips(el);
     if (el.type === "checkbox") el.checked = !!v;
@@ -1261,6 +1415,8 @@ function fillForm() {
     else el.value = v ?? "";
   });
   $$("[data-regex]").forEach(validateRegex);
+  const byRole = !!cfg.filters?.roles?.length;
+  $("#handFilters").hidden = byRole; $("#roleFiltersNote").hidden = !byRole;
   syncShows(); syncSavebar(); runTester(); renderCompanies();
 }
 
@@ -1292,8 +1448,10 @@ const onSettingInput = e => {
 $("#view-settings").addEventListener("change", e => { if (e.target.tagName === "SELECT") e.target.dispatchEvent(new Event("input", { bubbles: true })); });
 
 // Chip inputs
+const chipRoot = box => box.dataset.store === "prof" ? (prof ??= defaultProfile()) : cfg;
+const chipsChanged = box => box.dataset.store === "prof" ? profileChanged() : syncSavebar();
 function renderChips(box) {
-  const items = getPath(cfg, box.dataset.path) || [];
+  const items = getPath(chipRoot(box), box.dataset.path) || [];
   box.innerHTML = items.map((t, i) => `<span class="chip">${esc(t)}<button type="button" data-i="${i}" aria-label="Remove ${esc(t)}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>`).join("")
     + `<input type="text" placeholder="${items.length ? "" : "Add a keyword…"}" aria-label="Add keyword">`;
 }
@@ -1301,22 +1459,22 @@ document.addEventListener("click", e => {
   const box = e.target.closest(".chips"); if (!box) return;
   const rm = e.target.closest("button[data-i]");
   if (rm) {
-    const items = [...getPath(cfg, box.dataset.path)]; items.splice(+rm.dataset.i, 1);
-    setPath(cfg, box.dataset.path, items); renderChips(box); syncSavebar();
+    const items = [...getPath(chipRoot(box), box.dataset.path)]; items.splice(+rm.dataset.i, 1);
+    setPath(chipRoot(box), box.dataset.path, items); renderChips(box); chipsChanged(box);
   }
   box.querySelector("input").focus();
 });
 document.addEventListener("keydown", e => {
   const box = e.target.closest?.(".chips"); if (!box || e.target.tagName !== "INPUT") return;
-  const inp = e.target, items = [...(getPath(cfg, box.dataset.path) || [])];
+  const inp = e.target, root = chipRoot(box), items = [...(getPath(root, box.dataset.path) || [])];
   if (e.key === "Enter" || e.key === ",") {
     e.preventDefault();
     const v = inp.value.trim();
-    if (v && !items.some(x => x.toLowerCase() === v.toLowerCase())) { items.push(v); setPath(cfg, box.dataset.path, items); renderChips(box); syncSavebar(); }
+    if (v && !items.some(x => x.toLowerCase() === v.toLowerCase())) { items.push(v); setPath(root, box.dataset.path, items); renderChips(box); chipsChanged(box); }
     else inp.value = "";
     box.querySelector("input").focus();
   } else if (e.key === "Backspace" && !inp.value && items.length) {
-    items.pop(); setPath(cfg, box.dataset.path, items); renderChips(box); syncSavebar();
+    items.pop(); setPath(root, box.dataset.path, items); renderChips(box); chipsChanged(box);
     box.querySelector("input").focus();
   }
 });
@@ -1356,7 +1514,8 @@ $("#saveBtn").onclick = async () => {
   } catch (e) { toast(e.message, "err"); }
 };
 $("#discardBtn").onclick = () => { cfg = structuredClone(savedCfg); fillForm(); };
-window.addEventListener("beforeunload", e => { if (dirty()) e.preventDefault(); });
+window.addEventListener("beforeunload", e => { if (dirty() || profileDirty()) e.preventDefault(); });
+document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) { e.preventDefault(); showView(g.dataset.goto); } });
 
 async function loadLinkedInStatus() {
   let s;
@@ -1368,7 +1527,7 @@ async function loadLinkedInStatus() {
     : !s.has_session ? "Not logged in yet."
     : !s.checked ? "Logged in · not searched yet."
     : s.error ? `<span class="err">Last search failed: ${esc(s.error)}</span> · ${esc(ago(s.checked))}`
-    : `Logged in · searched ${esc(ago(s.checked))} · <span class="${s.found ? "hit" : ""}">${s.found} QA hiring post${s.found === 1 ? "" : "s"}</span>`;
+    : `Logged in · searched ${esc(ago(s.checked))} · <span class="${s.found ? "hit" : ""}">${s.found} hiring post${s.found === 1 ? "" : "s"}</span>`;
   $("#liLogin").textContent = s.has_session && !s.needs_login ? "Log in again" : "Log in to LinkedIn";
 }
 $("#liLogin").onclick = async () => {
@@ -1384,7 +1543,7 @@ async function loadJobgetherStatus() {
     : !s.has_session ? "Not logged in yet. Paste your browser's cookie below, or log in here."
     : !s.checked ? `${s.uses_cookie ? "Using your browser's session" : "Logged in"} · not read yet.`
     : s.error ? `<span class="err">Last read failed: ${esc(s.error)}</span> · ${esc(ago(s.checked))}`
-    : `${s.uses_cookie ? "Using your browser's session" : "Logged in"} · read ${esc(ago(s.checked))} · <span class="${s.found ? "hit" : ""}">${s.found} QA match${s.found === 1 ? "" : "es"}</span>`;
+    : `${s.uses_cookie ? "Using your browser's session" : "Logged in"} · read ${esc(ago(s.checked))} · <span class="${s.found ? "hit" : ""}">${s.found} match${s.found === 1 ? "" : "es"}</span>`;
   $("#jgLogin").textContent = s.has_session && !s.needs_login ? "Log in again" : "Log in to Jobgether";
 }
 $("#jgLogin").onclick = async () => {
@@ -1425,7 +1584,7 @@ function renderCompanies() {
     const st = coStatus[c.name], on = c.enabled !== false;
     const status = !st ? "Not checked yet"
       : st.error ? `<span class="err">Last check failed: ${esc(st.error)}</span> · ${esc(ago(st.checked))}`
-      : `Checked ${esc(ago(st.checked))} · ${st.found} posting${st.found === 1 ? "" : "s"} · <span class="${st.matched ? "hit" : ""}">${st.matched} SQA</span>`;
+      : `Checked ${esc(ago(st.checked))} · ${st.found} posting${st.found === 1 ? "" : "s"} · <span class="${st.matched ? "hit" : ""}">${st.matched} matching</span>`;
     return `<div class="co ${on ? "" : "off"}" data-i="${i}">
       <label class="switch" title="${on ? "Pause" : "Resume"} checking"><input type="checkbox" data-co="toggle" ${on ? "checked" : ""}><span></span></label>
       <div class="co-main">
@@ -1464,8 +1623,8 @@ function testPanel(c) {
   if (!t.jobs.length) return `<div class="co-panel" style="color:var(--muted)">No job postings found on this page right now. If your browser shows openings there, they're loaded by JavaScript, which this reader can't see — Bdjobs and LinkedIn still cover this company.</div>`;
   const kept = t.jobs.filter(j => j.kept).length;
   return `<div class="co-panel">
-    <div style="margin-bottom:8px;font-weight:500">${t.jobs.length} posting${t.jobs.length === 1 ? "" : "s"} found · ${kept} match your SQA filters</div>
-    <div class="found">${t.jobs.map(j => `<div><span class="pill ${j.kept ? "kept" : "dropped"}">${j.kept ? "SQA" : "Other"}</span><a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a>${j.location ? `<span style="color:var(--faint)">${esc(j.location)}</span>` : ""}</div>`).join("")}</div>
+    <div style="margin-bottom:8px;font-weight:500">${t.jobs.length} posting${t.jobs.length === 1 ? "" : "s"} found · ${kept} match your filters</div>
+    <div class="found">${t.jobs.map(j => `<div><span class="pill ${j.kept ? "kept" : "dropped"}">${j.kept ? "Match" : "Other"}</span><a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a>${j.location ? `<span style="color:var(--faint)">${esc(j.location)}</span>` : ""}</div>`).join("")}</div>
   </div>`;
 }
 
@@ -1592,17 +1751,208 @@ async function loadLog() {
 $("#logRefresh").onclick = loadLog;
 
 /* ------------------------------------------------------------------ */
+/* Profile: what you're looking for -> your search                     */
+/* ------------------------------------------------------------------ */
+let catalog = null, prof = null, cvText = "", cvFound = null, aiInfo = null, aiSug = null, aiBusy = false;
+const defaultProfile = () => ({ roles: [], level: "junior", max_years: null, skills: [], industries: [], cities: [],
+                                extra_keywords: [], blocked_keywords: [], remote: true });
+const savedProfile = () => savedCfg?.profile ? { ...defaultProfile(), ...savedCfg.profile } : null;
+const profileDirty = () => !!prof && JSON.stringify(prof) !== JSON.stringify(savedProfile() ?? defaultProfile());
+const toggleIn = (list, v) => list.includes(v) ? list.filter(x => x !== v) : [...list, v];
+const byId = (kind, id) => catalog?.[kind].find(x => x.id === id);
+
+async function loadProfile() {
+  try { [catalog, aiInfo] = await Promise.all([api("/api/catalog"), api("/api/ai")]); }
+  catch (e) { toast(`Couldn't load the role catalog: ${e.message}`, "err"); return; }
+  prof = structuredClone(savedProfile() ?? defaultProfile());
+  $("#skillList").innerHTML = catalog.skills.map(s => `<option value="${esc(s.name)}">`).join("");
+  renderProfile();
+}
+
+function renderProfile() {
+  if (!catalog || !prof) return;
+  $("#welcome").hidden = !!savedCfg?.profile;
+  const suggested = new Set([...(cvFound?.roles || []), ...(aiSug?.roles || [])]);
+  $("#roleGrid").innerHTML = catalog.roles.map(r => `
+    <button type="button" class="role" data-role="${r.id}" aria-pressed="${prof.roles.includes(r.id)}">
+      <span class="n">${esc(r.name)}${suggested.has(r.id) ? '<span class="pill suggest">Fits your CV</span>' : ""}</span>
+      <span class="d">${esc(r.description)}</span>
+    </button>`).join("");
+  $("#levelSeg").innerHTML = catalog.levels.map(l =>
+    `<button type="button" data-level="${l.id}" aria-pressed="${prof.level === l.id}">${esc(l.label)}</button>`).join("");
+  const preset = byId("levels", prof.level)?.max_years ?? 4;
+  $("#pMaxYears").placeholder = preset >= 99 ? "No limit" : preset;
+  if (document.activeElement !== $("#pMaxYears")) $("#pMaxYears").value = prof.max_years ?? "";
+  $("#pMaxHint").textContent = `Empty: ${preset >= 99 ? "no limit" : preset + " years"}, from your level. Jobs that don't say are always kept.`;
+  $("#skillChoices").innerHTML = prof.skills.length
+    ? prof.skills.map(id => `<button type="button" class="choice" data-skill="${id}" aria-pressed="true" title="Click to remove">${esc(byId("skills", id)?.name ?? id)} ×</button>`).join("")
+    : '<span style="color:var(--faint);font-size:13px">None yet: add them below, or read them from your CV.</span>';
+  $("#cityChoices").innerHTML = catalog.cities.map(c =>
+    `<button type="button" class="choice" data-city="${esc(c)}" aria-pressed="${prof.cities.includes(c)}">${esc(c)}</button>`).join("");
+  $("#industryChoices").innerHTML = catalog.industries.map(i =>
+    `<button type="button" class="choice" data-industry="${i.id}" aria-pressed="${prof.industries.includes(i.id)}">${esc(i.name)}</button>`).join("");
+  $("#pRemote").checked = prof.remote !== false;
+  $$('#view-profile .chips[data-store="prof"]').forEach(renderChips);
+  renderCvResult(); renderAI(); profileChanged(false);
+}
+
+function renderCvResult() {
+  const box = $("#cvResult");
+  box.hidden = !cvFound;
+  if (!cvFound) return;
+  const years = cvFound.years == null ? "no work dates found" : `${cvFound.years} years of experience`;
+  const roles = cvFound.roles.map(id => byId("roles", id)?.name).filter(Boolean);
+  box.innerHTML = `
+    <div><span class="k">Experience:</span> ${esc(years)} → <b>${esc(byId("levels", cvFound.level)?.label ?? cvFound.level)}</b></div>
+    <div><span class="k">Roles that fit:</span> ${esc(roles.join(", ") || "none clear: pick them below")}</div>
+    <div><span class="k">Skills found:</span> ${cvFound.skills.length} (added below)</div>`;
+}
+
+function renderAI() {
+  $("#aiCard").hidden = !cvText;
+  if (!cvText) return;
+  const body = $("#aiBody");
+  if (!aiInfo?.installed) {
+    body.innerHTML = '<div class="hint">Optional. To use it, run <code>py -m pip install anthropic</code> and add a Claude API key in <a href="#settings" data-goto="settings">Settings</a>, then reload this page.</div>';
+    return;
+  }
+  let html = `<div><button class="btn" type="button" id="aiBtn" ${aiBusy ? "disabled" : ""}>${aiBusy ? "Reading your CV…" : aiSug ? "Ask again" : "Get suggestions"}</button>
+    ${aiInfo.has_key ? "" : '<span class="hint" style="margin-left:8px">No key in Settings: uses ANTHROPIC_API_KEY or your <code>ant auth login</code> sign-in.</span>'}</div>`;
+  if (aiSug) {
+    const row = (label, kind, items, name) => items.length ? `<div class="field"><span class="label">${label}</span><div class="choices">${
+      items.map(v => `<button type="button" class="choice add" data-ai="${kind}" data-v="${esc(v)}" aria-pressed="${aiAdded(kind, v)}">${esc(name(v))}</button>`).join("")}</div></div>` : "";
+    html += (aiSug.focus ? `<div class="ai-focus">${esc(aiSug.focus)}</div>` : "")
+      + row("Roles", "roles", aiSug.roles, v => byId("roles", v)?.name ?? v)
+      + row("Skills", "skills", aiSug.skills, v => byId("skills", v)?.name ?? v)
+      + row("Job titles to search for", "extra_keywords", aiSug.keywords, v => v)
+      + (aiSug.roles.length + aiSug.skills.length + aiSug.keywords.length ? "" : '<div class="hint">Nothing to add: your profile already covers what Claude found.</div>');
+  }
+  body.innerHTML = html;
+}
+const aiAdded = (kind, v) => (prof[kind] || []).includes(v);
+
+let previewTimer, previewSeq = 0;
+function profileChanged(rerender = true) {
+  if (rerender) renderProfile();
+  const dirty = profileDirty();
+  $("#pSave").disabled = !prof.roles.length || (!dirty && !!savedCfg?.profile);
+  $("#pReset").hidden = !dirty || !savedCfg?.profile;
+  $("#pState").textContent = !prof.roles.length ? "Pick at least one role."
+    : dirty ? (savedCfg?.profile ? "Unsaved changes." : "") : "Your search is built from this profile.";
+  clearTimeout(previewTimer);
+  previewTimer = setTimeout(renderPreview, 350);
+}
+
+async function renderPreview() {
+  const box = $("#pPreview");
+  if (!prof.roles.length) { box.innerHTML = '<span style="color:var(--faint)">Pick at least one role.</span>'; return; }
+  const seq = ++previewSeq;
+  let r;
+  try { r = await api("/api/profile/preview", { profile: prof }); }
+  catch (e) { if (seq === previewSeq) box.innerHTML = `<span class="re-error">${esc(e.message)}</span>`; return; }
+  if (seq !== previewSeq) return;  // a newer edit is on its way
+  const tags = items => `<div class="tags">${items.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>`;
+  box.innerHTML = `
+    <div><div class="k">Looking for</div>${esc(r.roles.join(", "))} · jobs asking up to ${r.max_years >= 99 ? "any number of" : r.max_years} years</div>
+    <div><div class="k">Job-board keywords (${r.search_keywords.length})</div>${tags(r.search_keywords)}</div>
+    <div><div class="k">LinkedIn hiring-post searches</div>${tags(r.post_queries.slice(0, 8))}</div>
+    <div><div class="k">Fit score</div><div class="tags">${r.fit.map(t =>
+      `<span class="tag ${t.weight > 0 ? "plus" : "minus"}">${esc(t.label)} ${t.weight > 0 ? "+" : ""}${t.weight}</span>`).join("")}</div></div>`;
+}
+
+async function readCv(body) {
+  try {
+    cvFound = await api("/api/cv", body);
+  } catch (e) { toast(e.message, "err"); return; }
+  cvText = cvFound.text; aiSug = null;
+  if (!prof.roles.length) prof.roles = cvFound.roles.slice(0, 2);
+  prof.skills = [...new Set([...prof.skills, ...cvFound.skills])];
+  prof.level = cvFound.level;
+  toast(`Read your CV: ${cvFound.skills.length} skills found.`, "ok");
+  profileChanged();
+}
+
+function readCvFile(file) {
+  if (!file) return;
+  if (file.size > 8 * 1024 * 1024) return toast("That file is too large for a CV (8 MB at most).", "err");
+  const fr = new FileReader();
+  fr.onload = () => readCv({ filename: file.name, data: String(fr.result).split(",")[1] || "" });
+  fr.onerror = () => toast("Couldn't read that file.", "err");
+  fr.readAsDataURL(file);
+}
+$("#cvFile").onchange = e => { readCvFile(e.target.files[0]); e.target.value = ""; };
+const drop = $("#cvDrop");
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); readCvFile(e.dataTransfer.files[0]); });
+$("#cvPasteBtn").onclick = () => {
+  const text = $("#cvPaste").value.trim();
+  if (text) readCv({ text });
+};
+
+$("#view-profile").addEventListener("click", async e => {
+  const t = e.target.closest("button"); if (!t || !prof) return;
+  const d = t.dataset;
+  if (d.role) prof.roles = toggleIn(prof.roles, d.role);
+  else if (d.level) prof.level = d.level;
+  else if (d.skill) prof.skills = prof.skills.filter(s => s !== d.skill);
+  else if (d.city) prof.cities = toggleIn(prof.cities, d.city);
+  else if (d.industry) prof.industries = toggleIn(prof.industries, d.industry);
+  else if (d.ai) prof[d.ai] = toggleIn(prof[d.ai] || [], d.v);
+  else if (t.id === "aiBtn") return askAI();
+  else return;
+  profileChanged();
+});
+$("#pMaxYears").addEventListener("input", e => {
+  const v = e.target.value.trim();
+  prof.max_years = v === "" ? null : Math.max(0, parseInt(v, 10) || 0);
+  profileChanged(false);
+});
+$("#pRemote").addEventListener("change", e => { prof.remote = e.target.checked; profileChanged(false); });
+$("#skillAdd").addEventListener("change", e => {
+  const name = e.target.value.trim().toLowerCase();
+  const s = catalog.skills.find(x => x.name.toLowerCase() === name || x.id === name);
+  if (!s) { if (name) toast("Pick a skill from the list.", "err"); return; }
+  if (!prof.skills.includes(s.id)) prof.skills = [...prof.skills, s.id];
+  e.target.value = "";
+  profileChanged();
+});
+
+async function askAI() {
+  aiBusy = true; renderAI();
+  try { aiSug = await api("/api/ai/suggest", { cv_text: cvText, profile: prof }); }
+  catch (e) { toast(e.message, "err"); }
+  aiBusy = false; renderProfile();
+}
+
+$("#pReset").onclick = () => { prof = structuredClone(savedProfile() ?? defaultProfile()); profileChanged(); };
+$("#pSave").onclick = async () => {
+  if (dirty()) return toast("Save or discard your Settings changes first.", "err");
+  const first = !savedCfg?.profile;
+  $("#pSave").disabled = true;
+  try {
+    await api("/api/profile", { profile: prof });
+    savedCfg = await api("/api/config"); cfg = structuredClone(savedCfg);
+    prof = structuredClone(savedProfile()); fillForm(); renderProfile();
+    if (first) toast("Your search is ready.", "ok", { label: "Run the first check", run: () => startRun("check") });
+    else toast("Profile saved; your search is rebuilt.", "ok");
+  } catch (e) { toast(e.message, "err"); profileChanged(false); }
+};
+
+/* ------------------------------------------------------------------ */
 /* Init                                                                */
 /* ------------------------------------------------------------------ */
-loadJobs();
-loadConfig();
+const jobsReady = loadJobs();
+const configReady = loadConfig().then(loadProfile);
 loadLinkedInStatus();
 loadJobgetherStatus();
 loadGlobalStatus();
 pollRun(true);
 const startView = location.hash.slice(1);
 if (startView === "bangladesh" || startView === "global") filter.region = startView === "global" ? "global" : "bd";
-showView(["jobs", "companies", "settings", "schedule"].includes(startView) ? startView : "jobs");
+showView(["jobs", "profile", "companies", "settings", "schedule"].includes(startView) ? startView : "jobs");
+// A new install (no profile, nothing tracked yet) starts on the setup screen.
+Promise.all([jobsReady, configReady]).then(() => { if (!savedCfg?.profile && !jobs.length && !startView) showView("profile"); });
 // Pick up jobs found by the background task while the page is open.
 setInterval(() => { if (!document.hidden && !polling) loadJobs(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !polling) loadJobs(); });

@@ -1,4 +1,4 @@
-# Registers a Windows scheduled task that runs the SQA job check every 30 minutes (or -IntervalMinutes).
+# Registers a Windows scheduled task that runs the job check (py -m jobalert check) every 30 minutes (or -IntervalMinutes).
 # -FirstRun "21:00" starts the repetition at that time of day (today, or tomorrow if it has passed),
 # e.g. -IntervalMinutes 720 -FirstRun "09:00" checks at 9 AM and 9 PM.
 # Remove it with:  Unregister-ScheduledTask -TaskName "SQA Job Alert" -Confirm:$false
@@ -14,7 +14,7 @@ if ($FirstRun) {
     $start = (Get-Date).AddMinutes(1)
 }
 
-$action   = New-ScheduledTaskAction -Execute $pythonw -Argument "`"$dir\sqa_jobs.py`"" -WorkingDirectory $dir
+$action   = New-ScheduledTaskAction -Execute $pythonw -Argument "-m jobalert check" -WorkingDirectory $dir
 $trigger  = New-ScheduledTaskTrigger -Once -At $start `
               -RepetitionInterval (New-TimeSpan -Minutes $IntervalMinutes)
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries `
@@ -22,5 +22,5 @@ $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatt
               -MultipleInstances IgnoreNew
 
 Register-ScheduledTask -TaskName "SQA Job Alert" -Action $action -Trigger $trigger `
-  -Settings $settings -Description "Checks Bdjobs and LinkedIn for new SQA jobs in Bangladesh" -Force |
+  -Settings $settings -Description "Checks job sites for new tech jobs in Bangladesh" -Force |
   Select-Object TaskName, State

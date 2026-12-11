@@ -12,10 +12,10 @@ company, who may apply, description) come from its public page (/offer/<id>-<slu
 for offers whose title passes your filters.
 
 Usage:
-    py jobgether.py --login          # open Chrome, log in to Jobgether, close when done
-    py jobgether.py --status         # check the saved session still works
-    py jobgether.py --search         # read your matches and print the QA ones
-    py jobgether.py --dump           # save the matches page for debugging
+    py -m jobalert.sources.jobgether --login          # open Chrome, log in to Jobgether, close when done
+    py -m jobalert.sources.jobgether --status         # check the saved session still works
+    py -m jobalert.sources.jobgether --search         # read your matches and print the QA ones
+    py -m jobalert.sources.jobgether --dump           # save the matches page for debugging
 """
 
 import argparse
@@ -28,8 +28,15 @@ import time
 import urllib.parse
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-PROFILE = ROOT / "jobgether_session"
+from jobalert import paths
+from jobalert.config import load_config
+from jobalert.matching import is_match
+from jobalert.net import http_get
+from jobalert.salary import salary_text
+from jobalert.sources.remote import remote_job
+from jobalert.text import clean, guess_mode
+
+PROFILE = paths.JOBGETHER_SESSION
 BASE = "https://jobgether.com"
 MATCHES_URL = f"{BASE}/talent/matches"
 OFFER = re.compile(r"/offer/([0-9a-f]{24})(?:-([^\"'\s<>?#/\\]*))?")
@@ -204,7 +211,6 @@ def who_can_apply(restriction):
 
 def parse_offer(oid, page_html):
     """The JobPosting fields of one public offer page, or None if it has none."""
-    import sqa_jobs
     posting = None
     for block in JSON_LD.findall(page_html):
         try:
@@ -222,56 +228,54 @@ def parse_offer(oid, page_html):
     if not restriction:
         restriction = ", ".join(r.get("name", "") for r in posting.get("applicantLocationRequirements") or [])
     remote = posting.get("jobLocationType") == "TELECOMMUTE"
-    mode = sqa_jobs.guess_mode(arrangement, default="remote" if remote else "onsite")
+    mode = guess_mode(arrangement, default="remote" if remote else "onsite")
     pay = posting.get("baseSalary") or {}
     value = pay.get("value") or {}
     org = posting.get("hiringOrganization") or {}
     return {"id": oid, "title": posting.get("title") or "", "company": org.get("name") or "",
             "restriction": who_can_apply(restriction), "work_mode": mode, "posted": _posted(posting.get("datePosted")),
             "deadline": (posting.get("validThrough") or "")[:10], "text": desc,
-            "salary": sqa_jobs._salary(value.get("minValue"), value.get("maxValue"), pay.get("currency"),
+            "salary": salary_text(value.get("minValue"), value.get("maxValue"), pay.get("currency"),
                                        (value.get("unitText") or "").lower())}
 
 
 def to_job(o, url):
     """A job record: remote offers go on the Global board (labelled with who may apply); hybrid and
     on-site offers only on the Bangladesh board, when they're in Bangladesh. None otherwise."""
-    import sqa_jobs
     if o["work_mode"] == "remote":
-        return sqa_jobs._global_job("Jobgether", o["id"], o["title"], o["company"], url, o["restriction"],
+        return remote_job("Jobgether", o["id"], o["title"], o["company"], url, o["restriction"],
                                     o["posted"], o["deadline"], o["salary"], text=o["text"])
     if not re.search(r"(?i)bangladesh|dhaka", o["restriction"]):
         return None
-    return {"id": f"jobgether:{o['id']}", "source": "Jobgether", "title": sqa_jobs._clean(o["title"]),
-            "company": sqa_jobs._clean(o["company"]), "location": o["restriction"][:80], "url": url,
+    return {"id": f"jobgether:{o['id']}", "source": "Jobgether", "title": clean(o["title"]),
+            "company": clean(o["company"]), "location": o["restriction"][:80], "url": url,
             "posted": o["posted"], "deadline": o["deadline"], "salary": o["salary"], "experience": "",
-            "tech": True, "text": sqa_jobs._clean(o["text"])[:8000], "work_mode": o["work_mode"]}
+            "tech": True, "text": clean(o["text"])[:8000], "work_mode": o["work_mode"]}
 
 
-def search_matches(cfg, is_sqa, log=print):
+def search_matches(cfg, is_match, log=print):
     """Job records for the QA offers among your matches. Global jobs not open to Bangladesh are
     dropped. Raises LoginRequired if the session has expired."""
-    import sqa_jobs
     opts = cfg.get("jobgether") or {}
     links = match_links(cfg, log)
     # The URL's title is lowercase and loses punctuation, but the filters are case-insensitive:
     # good enough to skip reading offers that are clearly not QA.
     wanted = [(oid, slug) for oid, slug in links
-              if not slug or is_sqa(cfg, {"title": _title_from_slug(slug), "company": "", "tech": True})]
+              if not slug or is_match(cfg, {"title": _title_from_slug(slug), "company": "", "tech": True})]
     found = []
     for i, (oid, slug) in enumerate(wanted[:opts.get("max_offers", 40)]):
         if i:
             _pause(1, 2)
         url = f"{BASE}/offer/{oid}-{slug}" if slug else f"{BASE}/offer/{oid}"  # the page needs the slug
         try:
-            offer = parse_offer(oid, sqa_jobs.http_get(url, retries=2))
+            offer = parse_offer(oid, http_get(url, retries=2))
         except Exception as exc:
             log(f"Jobgether offer {oid} skipped: {exc}")
             continue
         if not offer:
             continue
         job = to_job(offer, url)
-        if job and is_sqa(cfg, job) and job.get("open_to_bd", 1):
+        if job and is_match(cfg, job) and job.get("open_to_bd", 1):
             found.append(job)
     log(f"Jobgether: {len(wanted)} QA-looking offers read, {len(found)} kept")
     return found
@@ -303,14 +307,13 @@ def main():
         ok = login()
         print("Logged in." if ok else "Login not completed (window closed or timed out).")
         sys.exit(0 if ok else 1)
-    import sqa_jobs
-    cfg = sqa_jobs.load_config()
+    cfg = load_config()
     if args.status:
         ok = status(cfg)
         print("Session OK." if ok else "Not logged in.")
         sys.exit(0 if ok else 1)
     if args.search:
-        for j in search_matches(cfg, sqa_jobs.is_sqa):
+        for j in search_matches(cfg, is_match):
             print(f"- {j['title']} | {j['company']} | {j['location']} | {j['posted'][:10]}\n  {j['url']}")
     if args.dump:
         dump(cfg, args.out)

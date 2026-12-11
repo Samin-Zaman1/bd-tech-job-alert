@@ -1,0 +1,31 @@
+{
+  "_help": "Shared by every role. exclude: non-tech industries; a title with one of these is dropped, and so is a vague title at a company whose name has one. tech_company: company-name words that make a vague title count (… Software Ltd, … Technologies). levels: what each experience level means for filters.max_years, filters.skip_level and global.skip_title.",
+  "exclude": "\\b(garments?|textiles?|knit|knitting|denim|apparel|fabric|dyeing|washing|sewing|sweaters?|woven|food|foods|pharma|pharmaceuticals?|chemist|chemicals?|civil|construction|welding|leather|footwear|plastic|packaging|cement|steel|feed|tea|merchandis\\w*|buying house|dairy|poultry|cosmetics?|toiletries|yarn|spinning|trims|ceramics?|glass|paint|beverage|bakery|frozen|seafood|agro|fertilizer|tyre|rmg|embroidery|nurse|nursing|pharmacy|physician)\\b",
+  "tech_company": "\\b(it|ict|software|soft|tech|techno|technology|technologies|solutions?|digital|fintech|systems?|labs?|apps?|bpo|ai|cloud|saas|web|data|cyber|telecom|interactive|studios?|games?|infotech|innovations?|computing|networks?|platforms?|limited \\(it\\))\\b",
+  "levels": {
+    "fresher": {
+      "name": "Fresher / intern (0–1 year)",
+      "max_years": 2,
+      "skip_level": "\\b(senior|sr\\.?|lead|principal|staff|architect|manager|head|director|vp|vice president)\\b",
+      "global_skip": "\\b(senior|sr\\.?|lead|staff|principal|architect|head|manager|director)\\b"
+    },
+    "junior": {
+      "name": "Junior (1–3 years)",
+      "max_years": 4,
+      "skip_level": "\\b(manager|head|director|vp|vice president)\\b",
+      "global_skip": "\\b(senior|sr\\.?|lead|staff|principal|architect|head|manager|director)\\b"
+    },
+    "mid": {
+      "name": "Mid level (3–5 years)",
+      "max_years": 6,
+      "skip_level": "\\b(head|director|vp|vice president|intern|internship|trainee)\\b",
+      "global_skip": "\\b(staff|principal|head|director|intern|internship|trainee)\\b"
+    },
+    "senior": {
+      "name": "Senior (5+ years)",
+      "max_years": 99,
+      "skip_level": "\\b(intern|internship|trainee|junior|jr\\.?|fresher|entry[- ]level)\\b",
+      "global_skip": "\\b(intern|internship|trainee|junior|jr\\.?|entry[- ]level)\\b"
+    }
+  }
+}

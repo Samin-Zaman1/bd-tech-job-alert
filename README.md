@@ -18,23 +18,24 @@ Searching for SQA jobs in Bangladesh by hand was slow and noisy:
 - **Tracks my applications.** A local web UI holds the boards: Inbox, Saved for later, Applied (with a follow-up nudge after a week), and Archive. I can add notes to each job.
 - **Alerts me about new jobs.** Alerts come by desktop notification, Telegram or email.
 
-Built with Python (standard library only, plus optional Playwright), SQLite, a single-page HTML/JS UI, and a Windows scheduled task.
+Built with Python (standard library only; Playwright, pypdf and the Anthropic SDK are optional), SQLite, a single-page HTML/JS UI, and a Windows scheduled task.
 
 ## Setup (Windows)
 1. Install Python 3.10+ and clone this repo.
-2. Run `py app.py`. On first run `config.example.json` is copied to `config.json`, which holds your own settings and secrets and is not committed (see `.gitignore`).
-3. Optional: `py -m pip install playwright` and Google Chrome for LinkedIn hiring posts and Jobgether matches.
+2. Run `py -m jobalert ui` (or double-click `ui.cmd`). On first run `config.example.json` is copied to `config.json`, which holds your own settings and secrets and is not committed (see `.gitignore`). A new install opens on **Profile**, where you set up your search.
+3. Optional extras, one line each in `requirements.txt` (`py -m pip install -r requirements.txt`): `pypdf` to read PDF CVs, `playwright` (plus Google Chrome) for the logged-in LinkedIn and Jobgether searches, `anthropic` for AI suggestions from your CV.
 4. Install the background check from **Schedule & log** in the UI, or with `.\install_task.ps1`.
 
 Everything else uses the Python standard library.
 
 ## Web UI
-Double-click `ui.cmd` (or run `py app.py`) to open http://127.0.0.1:8765 in your browser. From there you can:
+Double-click `ui.cmd` (or run `py -m jobalert ui`) to open http://127.0.0.1:8765 in your browser. From there you can:
 - **Jobs**: two boards, **Bangladesh** and **Global remote**. Search and filter tracked jobs, mark them Saved / Applied / Dismissed, and keep notes on each. **Inbox** shows new jobs. Click **Save for later** on a job you want to apply to later: it leaves every other list and moves to **Saved for later**, one list from both boards, closest deadline first, each showing when you saved it. Click **Mark applied** on a job once you've applied (or **in Easy Apply** on a LinkedIn job you applied to with Easy Apply): it leaves every other list and moves to **Applied**, a single list of your applications from both boards, oldest first, marked "via LinkedIn Easy Apply" where that's how you applied, each showing when you applied (amber after a week, as a follow-up nudge). Click **Applied** again to undo.
   - **Bangladesh** filters by work arrangement: Remote, Hybrid or On-site. Bdjobs, skill.jobs, Lever, easy.jobs and SmartRecruiters say so directly. LinkedIn is labelled with two small extra searches for remote and hybrid jobs. Careers pages and posts are read from the text, defaulting to On-site.
   - **Global remote** holds only jobs you can apply to from Bangladesh, and shows who can apply to each ("Worldwide", "APAC"…). Both boards also filter by experience asked: **Fresher – 1 year**, **2 – 3 years**, **4+ years** or **Experience not stated**. Jobs whose posting doesn't say who can apply show "Who can apply: not stated" and count as open.
   - **Archive:** tick jobs (or "select all shown") and click **Archive** to remove them from your lists. Archived jobs keep their status and notes, stay in the **Archive** tab, don't alert again, and can be restored.
   - **Delete forever:** from the Archive. Deleted jobs' IDs are remembered in `jobs.db`, so a posting that's still online won't come back as new.
+- **Profile**: what you're looking for. Add your CV (optional: PDF, Word or text, read on your computer and never stored) to fill in your skills, years and level; pick your roles (16 tech roles, from SQA and Frontend to DevOps, Data and UI/UX), cities and industries; see the search it builds; save. Saving rebuilds the keywords for every site, the title filters, the fit score and the LinkedIn searches; notifications, companies and logins are kept. With the optional Claude API key (Settings → AI suggestions), Claude also reads the CV and suggests roles, skills and job titles; you pick which to add.
 - **Companies**: add, edit, pause or remove company careers pages, and **Test** one to see every posting it finds and which ones match your filters.
 - **Settings**: edit keywords, sources, filters (with a live "would this title be kept?" tester) and notification channels, then send a test notification.
 - **Schedule & log**: install, pause, resume or remove the background task, change how often it runs, and read the log.
@@ -44,25 +45,29 @@ Double-click `ui.cmd` (or run `py app.py`) to open http://127.0.0.1:8765 in your
 ## Command line
 | Command | What it does |
 |---|---|
-| `py app.py [--port 8765] [--no-browser]` | Start the web UI |
-| `py sqa_jobs.py` | Check now and notify about new jobs |
-| `py sqa_jobs.py --all` | Same, and check every company page, LinkedIn posts and Jobgether even if they aren't due yet |
-| `py jobgether.py --login` / `--status` / `--search` | Log in to Jobgether, check the session, or print your QA matches |
-| `py sqa_jobs.py --list` | List all tracked jobs, newest first |
-| `py sqa_jobs.py --test` | Send a test notification through every enabled channel |
+| `py -m jobalert ui [--port 8765] [--no-browser]` | Start the web UI |
+| `py -m jobalert` | Check now and notify about new jobs |
+| `py -m jobalert check --all` | Same, and check every company page, LinkedIn posts and Jobgether even if they aren't due yet |
+| `py -m jobalert list` | List all tracked jobs, newest first |
+| `py -m jobalert test` | Send a test notification through every enabled channel |
+| `py -m jobalert.cv MyCV.pdf` | Show what your CV shows: skills, years, level, roles that fit |
+| `py -m jobalert.profile --roles frontend backend --level mid --skills react laravel` | Print the search a profile would build, without saving |
+| `py -m jobalert.sources.jobgether --login` / `--status` / `--search` | Log in to Jobgether, check the session, or print your matches |
+| `py -m unittest discover -s tests` | Run the tests |
 | `.\install_task.ps1 [-IntervalMinutes 30] [-FirstRun "09:00"]` | (Re)register the scheduled task; currently `-IntervalMinutes 720 -FirstRun "09:00"` = 9 AM and 9 PM daily |
+| `py sqa_jobs.py [--all\|--list\|--test]`, `py app.py` | The old commands, still working |
 | `Unregister-ScheduledTask -TaskName "SQA Job Alert" -Confirm:$false` | Stop the scheduled checks |
 
-**Duplicates:** a job is tracked once even when several sources list it or it's reposted: jobs are matched by company + title, ignoring tags like "(Remote)", "| Contract", "(m/f/d)", company suffixes (Ltd, Inc…) and punctuation (`dup_key` in sqa_jobs.py; tests in `test_filters.py`). A job you delete forever stays gone from every source.
+**Duplicates:** a job is tracked once even when several sources list it or it's reposted: jobs are matched by company + title, ignoring tags like "(Remote)", "| Contract", "(m/f/d)", company suffixes (Ltd, Inc…) and punctuation (`dup_key` in `jobalert/dedupe.py`; tests in `tests/test_filters.py`). A job you delete forever stays gone from every source.
 
-Files: `jobs.db` (seen jobs), `jobs.html` (report of tracked jobs, leaving out applied and archived ones; new ones highlighted), `sqa_jobs.log`. These are personal and are not committed.
+Files: everything personal lives in the data folder (this folder, or the one the `JOBALERT_HOME` environment variable names): `config.json`, `jobs.db` (seen jobs), `jobs.html` (report of tracked jobs, leaving out applied and archived ones; new ones highlighted), `sqa_jobs.log`. These are personal and are not committed.
 
 ## LinkedIn
 LinkedIn's public job search is rate-limited (HTTP 429), so `linkedin.keywords` are sent as one combined search (`SQA OR "QA Automation" OR Playwright …`) ranked by relevance, over the last 30 days. Paging stops after `stop_after_empty_pages` (default 4) pages in a row without a QA match, or when results run out (about 7 pages for Bangladesh), which is usually 5–8 requests per run. The combined search only reaches about 10 SQA jobs in Bangladesh, so `linkedin.extra_searches` (SQA, Software Tester, SDET, QA Intern…) also run as their own searches: `extra_per_run` (4) per check, taking turns, so each comes round every couple of days. LinkedIn allows about one request a minute, so pages are `delay_seconds` (15) apart plus a random extra; on a 429 the script waits at least a minute and retries. A check now takes longer (roughly 20–40 minutes), which is fine for the background task. The same role posted for several cities is kept once.
 
 ### LinkedIn hiring posts (uses your account)
 Optional source for "We're hiring an SQA engineer…" posts, which aren't job listings and need a logged-in session. LinkedIn's User Agreement doesn't allow automated access to logged-in pages and it can restrict accounts that use it, so this runs slowly: the searches in `linkedin_posts.queries` (15 of them, past week, newest first), at most every `check_every_hours` (default 6), scrolling `scrolls` (10) screens each at reading pace.
-- **Log in once:** Settings → LinkedIn hiring posts → *Log in to LinkedIn* (or `py linkedin_posts.py --login`). A Chrome window opens on a separate profile stored in `linkedin_session/`, and you sign in yourself. Your password isn't saved by this code. Your everyday Chrome profile isn't used, because Chrome doesn't allow automating it.
+- **Log in once:** Settings → LinkedIn hiring posts → *Log in to LinkedIn* (or `py -m jobalert.sources.linkedin_browser --login`). A Chrome window opens on a separate profile stored in `linkedin_session/`, and you sign in yourself. Your password isn't saved by this code. Your everyday Chrome profile isn't used, because Chrome doesn't allow automating it.
 - **What counts:** posts are kept only if they mention a place in Bangladesh, are hiring (not #OpenToWork), and name a QA role your filters accept. The link is the post's apply link, or the poster's profile.
 - **Security checks:** if LinkedIn shows a security check or logs you out, the search stops, you get one desktop notification, and Settings asks you to log in again.
 - `linkedin_session/` holds your LinkedIn login cookies; don't share or commit it. Requires `py -m pip install playwright` and Google Chrome.
@@ -72,7 +77,7 @@ The public search above reaches only about 10 SQA jobs in Bangladesh; logged in,
 - **What runs:** `per_run` (3) of `linkedin_jobs.keywords` (27: SQA, QA Engineer, Junior QA, QA Executive, Automation Tester, Playwright…) per check, taking turns, so each comes round every 4–5 days; at most every `check_every_hours` (12). Each keyword reads up to `pages` (4) pages of 25 jobs posted within `linkedin.posted_within_seconds`, 20–40 seconds apart, so a check spends roughly 5 minutes here. Every keyword returned the same ~7 Bangladesh QA jobs in testing, so a few per check is enough.
 - **Bangladesh:** LinkedIn's newer job search ignores a typed location and falls back to your account's own, so the search passes LinkedIn's id for Bangladesh (`geo_id`).
 - Jobs share their id with the public search, so a job found by both is tracked once. The card's "(Remote)", "(Hybrid)" or "(On-site)" sets the work arrangement.
-- Try it from the command line: `py linkedin_posts.py --jobs` (this run's keywords) or `py linkedin_posts.py --jobs SQA "QA Engineer"`.
+- Try it from the command line: `py -m jobalert.sources.linkedin_browser --jobs` (this run's keywords) or `py -m jobalert.sources.linkedin_browser --jobs SQA "QA Engineer"`.
 
 ## skill.jobs and NextJobz
 Two smaller Bangladeshi job boards, checked on every run:
@@ -94,7 +99,7 @@ Most remote jobs are limited to one country or region. Only jobs open worldwide,
 ## Jobgether matches (uses your account)
 Jobgether's [matches page](https://jobgether.com/talent/matches) lists the jobs it matched to your Jobgether profile. It's only shown when you're logged in, so it's read with your session, at most every `jobgether.check_every_hours` (default 6). Two ways to give it your session:
 - **Reuse the browser you're logged in with:** on jobgether.com/talent/matches press F12 → Network → reload → click the `matches` request → Request Headers → copy the value of `cookie`, and paste it into Settings → Global remote jobs → Jobgether matches → *Session cookie* (`jobgether.cookie`). It's stored only in `config.json`, which isn't committed. When it expires you get one desktop notification asking for a fresh one.
-- **Or log in once in a separate Chrome profile:** *Log in to Jobgether* in the same section (or `py jobgether.py --login`), which keeps the session in `jobgether_session/`. Your password isn't saved by this code.
+- **Or log in once in a separate Chrome profile:** *Log in to Jobgether* in the same section (or `py -m jobalert.sources.jobgether --login`), which keeps the session in `jobgether_session/`. Your password isn't saved by this code.
 - **What's read:** only the list of offers comes from the matches page. Offers whose title (from the link) passes your filters, up to `max_offers` (default 40), are then read from their public offer pages: title, company, dates, description (for the fit score) and who can apply.
 - **Who can apply:** Jobgether names each country's parent regions too ("Europe, EMEA, United Kingdom" is a UK-only role), so the listed countries are used when there are any, and roles spanning four or more continents count as worldwide.
 - **Boards:** remote offers open to Bangladesh go on the Global board; hybrid and on-site offers in Bangladesh go on the Bangladesh board; others are dropped.
@@ -111,7 +116,7 @@ Add `"location": "Dhaka|Bangladesh"` to keep only the Bangladesh roles of a mult
 ## Phone alerts via Telegram
 1. In Telegram, message **@BotFather** → `/newbot` → copy the bot token.
 2. Send any message to your new bot, then open `https://api.telegram.org/bot<TOKEN>/getUpdates` and copy `chat.id`.
-3. In `config.json` set `notify.telegram` → `enabled: true`, `bot_token`, `chat_id`. Run `py sqa_jobs.py --test`.
+3. In `config.json` set `notify.telegram` → `enabled: true`, `bot_token`, `chat_id`. Run `py -m jobalert test`.
 
 ## Email alerts (Gmail)
 Create an App Password (Google Account → Security → 2-Step Verification → App passwords), then fill in `notify.email` in `config.json`.
@@ -127,4 +132,17 @@ In Bangladesh, "QA" often means garment, pharma or food quality control, so `con
 ## Fit with your CV
 `config.json → fit.terms` scores each job against your profile: every term found in the title, experience or description adds its weight (Playwright +4, TypeScript +3, API testing +2, automation +2, Jest +2, manual/exploratory +1, test planning +1, junior/mid level +1…; Java −2, platform-specific tools −3, "4 years" −1, "5+ years" −2…). The board sorts the jobs you're most likely eligible for first: open to Bangladesh (worldwide, Asia), then ones that don't say who can apply, then ones limited to other countries. Within each, juniors come first (fresher to 1 year, then 2–3 years, then jobs that don't say, then 4 years; from the years stated, or else the level or title: Intern, Junior, Mid-level, Senior), then the widest country lists, then best fit, then highest pay (converted to an approximate USD-per-year figure so taka, dollars, euros and others compare; hover a salary to see it). The toolbar switches to "Highest salary first" or "Newest first" and badges **Strong fit** (6+), **Good fit** (3–5) and **Stack differs** (−2 or less); hover a badge for the terms behind it. Remote boards, company feeds, Jobgether and NextJobz include descriptions or skill tags, so they're scored well; Bdjobs and LinkedIn only give a title, so most of those stay neutral. Scores refresh on each check.
 
-After editing the filters, run `py test_filters.py`. It checks about 140 real-world title variants and look-alikes; add a title to it whenever you find one the filter gets wrong.
+After editing the filters or `jobalert/catalog/roles.json`, run `py -m unittest discover -s tests`. It checks about 140 real-world title variants and look-alikes; add a title to it whenever you find one the filter gets wrong.
+
+## Code layout
+| Path | What's in it |
+|---|---|
+| `jobalert/cli.py`, `check.py` | The command line, and one check: every source, filtered, saved stage by stage, then alerts |
+| `jobalert/sources/` | Where jobs come from: `bangladesh.py` (Bdjobs, skill.jobs, NextJobz), `linkedin.py` (public search), `remote.py` (Global board), `companies.py` (careers pages and hiring systems), `linkedin_browser.py` / `jobgether.py` / `session.py` (logged-in sources) |
+| `jobalert/matching.py` | Which jobs you want: title filters per role, experience asked, fit score |
+| `jobalert/dedupe.py`, `store.py` | One job tracked once across sources; the SQLite store |
+| `jobalert/profile.py`, `catalog/` | Builds your search from your profile; roles, skills, industries and levels as data |
+| `jobalert/cv.py`, `ai.py` | Reading a CV; optional Claude suggestions |
+| `jobalert/server.py`, `web/ui.html` | The local web app |
+| `jobalert/notify.py`, `config.py`, `paths.py`, `net.py`, `text.py`, `salary.py` | Alerts and the report; settings; file locations; HTTP; parsing helpers |
+| `tests/` | `py -m unittest discover -s tests` |
