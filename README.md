@@ -143,9 +143,6 @@ Python's standard library, SQLite, and a single-page HTML app served on localhos
 | `tests/` | Offline tests: title filters for every role, CV reading, company discovery, duplicates |
 | `packaging/` | The Windows app and installer: `build.ps1`, `installer.iss`, `launcher.py` |
 
-## Contributing
-The easiest way to help is to add a company that hires tech people in Bangladesh, or to fix a job title a role gets wrong. Neither needs any Python. See [CONTRIBUTING.md](CONTRIBUTING.md).
-
 ## License
 Public domain ([The Unlicense](LICENSE)): use it, change it, share it, sell it, with no permission or credit needed.
 

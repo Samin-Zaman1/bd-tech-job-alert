@@ -1,5 +1,5 @@
 {
-  "_help": "Roles the profile builder knows. Each role: keywords sent to job boards, title filters (strong_title kept anywhere; weak_title only at tech companies / IT categories / careers pages; exclude drops), remote-board description words (software_*), and core_skills (ids in skills.json) for fit scoring. See CONTRIBUTING.md to add a role.",
+  "_help": "Roles the profile builder knows. Each role: keywords sent to job boards, title filters (strong_title kept anywhere; weak_title only at tech companies / IT categories / careers pages; exclude drops), remote-board description words (software_*), and core_skills (ids in skills.json) for fit scoring. A new role needs its real titles and look-alikes in ROLE_TITLES (tests/test_filters.py).",
   "roles": [
     {
       "id": "sqa",

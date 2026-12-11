@@ -1,5 +1,5 @@
 {
-  "_help": "Companies whose careers pages are checked for everyone (Profile -> save adds them to your list; remove one there and it stays removed). name, url, type: how the page is read (html, easyjobs, lever, greenhouse, ashby, recruitee, smartrecruiters, bjit); optional location: a regex keeping only roles there; optional board: \"global\" for international companies hiring remotely, added only when you search remote jobs. See CONTRIBUTING.md to add one.",
+  "_help": "Companies whose careers pages are checked for everyone (Profile -> save adds them to your list; remove one there and it stays removed). name, url, type: how the page is read (html, easyjobs, lever, greenhouse, ashby, recruitee, smartrecruiters, bjit); optional location: a regex keeping only roles there; optional board: \"global\" for international companies hiring remotely, added only when you search remote jobs. Check a new one first with: py -m jobalert.sources.discover \"Company name or website\".",
   "companies": [
     {
       "name": "6sense Technologies",
