@@ -171,6 +171,45 @@ class LinkedInRotation(unittest.TestCase):
         self.assertEqual(sqa_jobs.linkedin_extra_searches({}), [])
 
 
+class LinkedInJobCards(unittest.TestCase):
+    """Cards from the logged-in job search (linkedin_posts.parse_job_card), as their text reads."""
+
+    def test_verified_card(self):
+        import linkedin_posts
+        text = ("Senior QA Engineer (Verified job)\nSenior QA Engineer \n\nAltura\n\nDhaka (Remote)\n\n"
+                "Posted 2 weeks ago\n2 weeks ago\n\n · \n\nEasy Apply")
+        job = linkedin_posts.parse_job_card("4496256862", text)
+        self.assertEqual((job["id"], job["title"], job["company"], job["location"], job["work_mode"]),
+                         ("linkedin:4496256862", "Senior QA Engineer", "Altura", "Dhaka", "remote"))
+        self.assertEqual(job["url"], "https://www.linkedin.com/jobs/view/4496256862")
+        self.assertTrue(job["posted"])
+
+    def test_plain_card(self):
+        import linkedin_posts
+        job = linkedin_posts.parse_job_card("4484817361", "SQA Engineer \n\nAcme Soft\n\nDhaka, Bangladesh (On-site)\n\nViewed")
+        self.assertEqual((job["title"], job["company"], job["location"], job["work_mode"], job["posted"]),
+                         ("SQA Engineer", "Acme Soft", "Dhaka, Bangladesh", "onsite", ""))
+        job = linkedin_posts.parse_job_card("1", "QA Analyst\nAcme Soft\nBangladesh (Hybrid)")
+        self.assertEqual((job["location"], job["work_mode"]), ("Bangladesh", "hybrid"))
+
+    def test_bad_cards(self):
+        import linkedin_posts
+        self.assertIsNone(linkedin_posts.parse_job_card("abc", "SQA Engineer\nAcme\nDhaka"))
+        self.assertIsNone(linkedin_posts.parse_job_card("1", "SQA Engineer"))
+
+    def test_keywords_take_turns(self):
+        import datetime as dt
+        import linkedin_posts
+        opts = {"keywords": [f"k{i}" for i in range(27)], "per_run": 8}
+        seen, start = set(), dt.datetime(2026, 12, 6, 9)
+        for run in range(4):
+            batch = linkedin_posts.jobs_this_run(opts, start + dt.timedelta(hours=12 * run))
+            self.assertEqual(len(batch), 8)
+            seen.update(batch)
+        self.assertEqual(seen, set(opts["keywords"]))
+        self.assertEqual(linkedin_posts.jobs_this_run({"keywords": ["SQA"], "per_run": 8}), ["SQA"])
+
+
 class Experience(unittest.TestCase):
     """filters.max_years (3): entry-level up to 3 years is kept, more is dropped, unstated is kept."""
     cfg = {"filters": {"max_years": 3}}

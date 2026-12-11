@@ -1537,6 +1537,8 @@ def run_check(cfg, force_companies=False):
         store(fetch_companies(cfg, con, force_companies))
     if cfg["sources"].get("linkedin_posts"):
         store(fetch_linkedin_posts(cfg, con, force_companies))
+    if cfg["sources"].get("linkedin_jobs"):
+        store(fetch_linkedin_jobs(cfg, con, force_companies))
     if cfg["sources"].get("jobgether"):
         store(fetch_jobgether(cfg, con, force_companies))
     first_global = False
@@ -1613,6 +1615,15 @@ def fetch_linkedin_posts(cfg, con, force=False):
         return linkedin_posts.search_posts(cfg, is_sqa, log.info)
     return _session_source(cfg, con, force, "linkedin_posts", "LinkedIn posts", search,
                            "LinkedIn hiring posts", "https://www.linkedin.com/")
+
+
+def fetch_linkedin_jobs(cfg, con, force=False):
+    """LinkedIn's job search, via your logged-in LinkedIn session: every result, not just the first ~10."""
+    def search():
+        import linkedin_posts
+        return linkedin_posts.search_jobs(cfg, is_sqa, log.info)
+    return _session_source(cfg, con, force, "linkedin_jobs", "LinkedIn jobs", search,
+                           "LinkedIn job search (logged in)", "https://www.linkedin.com/jobs/")
 
 
 def fetch_jobgether(cfg, con, force=False):

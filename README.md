@@ -10,7 +10,7 @@ Searching for SQA jobs in Bangladesh by hand was slow and noisy:
 - **I kept seeing the same job again.** Postings are reposted and listed on several sites.
 
 ## What it does
-- **Searches 15+ sources twice a day.** Bdjobs, LinkedIn jobs, LinkedIn hiring posts, skill.jobs, NextJobz, my Jobgether matches, about 45 Bangladeshi company careers pages (easy.jobs, Lever, SmartRecruiters, Recruitee and plain HTML), about 20 remote-first companies, and remote boards (Himalayas, Workable, Remote First Jobs, Jobicy, RemoteOK, Working Nomads, We Work Remotely, Remotive, LinkedIn worldwide).
+- **Searches 15+ sources twice a day.** Bdjobs, LinkedIn jobs (public and logged-in search), LinkedIn hiring posts, skill.jobs, NextJobz, my Jobgether matches, about 45 Bangladeshi company careers pages (easy.jobs, Lever, SmartRecruiters, Recruitee and plain HTML), about 20 remote-first companies, and remote boards (Himalayas, Workable, Remote First Jobs, Jobicy, RemoteOK, Working Nomads, We Work Remotely, Remotive, LinkedIn worldwide).
 - **Filters out non-software QA.** Regex filters separate software-testing titles from quality-control roles. They're backed by a unit-test suite of about 140 real job titles and look-alikes.
 - **Keeps every remote SQA job at my level, labelled with who can apply.** Jobs open worldwide, to Asia/APAC/South Asia, to UTC+6 or to Bangladesh are marked open; jobs limited to other countries are kept too, and so are jobs that don't say. Only jobs asking for up to 4 years and not titled Senior / Lead / Staff are kept.
 - **Removes duplicates.** It matches company + title across sources and reposts.
@@ -66,6 +66,13 @@ Optional source for "We're hiring an SQA engineer…" posts, which aren't job li
 - **What counts:** posts are kept only if they mention a place in Bangladesh, are hiring (not #OpenToWork), and name a QA role your filters accept. The link is the post's apply link, or the poster's profile.
 - **Security checks:** if LinkedIn shows a security check or logs you out, the search stops, you get one desktop notification, and Settings asks you to log in again.
 - `linkedin_session/` holds your LinkedIn login cookies; don't share or commit it. Requires `py -m pip install playwright` and Google Chrome.
+
+### LinkedIn job search, logged in (uses your account)
+The public search above reaches only about 10 SQA jobs in Bangladesh; logged in, LinkedIn returns every result (80 for "SQA" alone in a month). `linkedin_jobs` runs that search with the same `linkedin_session/` login, under the same rules: slow, and it stops and asks you to log in again at a security check.
+- **What runs:** `per_run` (3) of `linkedin_jobs.keywords` (27: SQA, QA Engineer, Junior QA, QA Executive, Automation Tester, Playwright…) per check, taking turns, so each comes round every 4–5 days; at most every `check_every_hours` (12). Each keyword reads up to `pages` (4) pages of 25 jobs posted within `linkedin.posted_within_seconds`, 20–40 seconds apart, so a check spends roughly 5 minutes here. Every keyword returned the same ~7 Bangladesh QA jobs in testing, so a few per check is enough.
+- **Bangladesh:** LinkedIn's newer job search ignores a typed location and falls back to your account's own, so the search passes LinkedIn's id for Bangladesh (`geo_id`).
+- Jobs share their id with the public search, so a job found by both is tracked once. The card's "(Remote)", "(Hybrid)" or "(On-site)" sets the work arrangement.
+- Try it from the command line: `py linkedin_posts.py --jobs` (this run's keywords) or `py linkedin_posts.py --jobs SQA "QA Engineer"`.
 
 ## skill.jobs and NextJobz
 Two smaller Bangladeshi job boards, checked on every run:

@@ -76,6 +76,7 @@
     "nextjobz": true,
     "companies": true,
     "linkedin_posts": true,
+    "linkedin_jobs": true,
     "jobgether": true,
     "global": true
   },
@@ -591,6 +592,43 @@
       "app_password": "",
       "to": ""
     }
+  },
+  "linkedin_jobs": {
+    "_help": "LinkedIn's job search with your logged-in session (see linkedin_posts.py): every result in Bangladesh, where the public search the linkedin source uses stops at ~10. per_run keywords each run, taking turns; up to pages pages of 25 per keyword; jobs posted within linkedin.posted_within_seconds. geo_id is LinkedIn's id for Bangladesh.",
+    "check_every_hours": 12,
+    "per_run": 3,
+    "pages": 4,
+    "geo_id": "106215326",
+    "show_browser": false,
+    "keywords": [
+      "SQA",
+      "SQA Engineer",
+      "QA Engineer",
+      "Software Quality Assurance",
+      "Quality Assurance Engineer",
+      "Software Tester",
+      "Software Testing",
+      "Test Engineer",
+      "QA Automation",
+      "Test Automation",
+      "SDET",
+      "QA Analyst",
+      "Manual Testing",
+      "API Testing",
+      "Playwright",
+      "Selenium",
+      "Cypress",
+      "Appium",
+      "QA Intern",
+      "Junior QA",
+      "QA Executive",
+      "Automation Tester",
+      "QA Tester",
+      "Test Analyst",
+      "Quality Engineer",
+      "Performance Testing",
+      "QA Lead"
+    ]
   },
   "linkedin_posts": {
     "_help": "Uses your logged-in LinkedIn session (see linkedin_posts.py). Each query is one search of the past week's posts.",

@@ -40,6 +40,13 @@
 - [x] LinkedIn worldwide search off (52 jobs, 0 open to Bangladesh)
 - [x] Remote First Jobs off and its 23 jobs deleted: of 360 QA jobs none were open to Bangladesh; the 124 with no location were restricted in their description (US-only, LatAm, Philippines, one EU country)
 
+## 0e. LinkedIn job search, logged in (2026-12-06)
+- [x] The public search reaches ~10 Bangladesh SQA jobs; logged in, "SQA" alone returns 80 for the past month
+- [x] New source `linkedin_jobs`: 27 keywords, 3 per check in turn (all keywords returned the same ~7 Bangladesh QA jobs), up to 100 results each, same session and pacing as hiring posts
+- [x] LinkedIn's new job search ignores a typed location (it showed Amsterdam): searches pass Bangladesh's geoId
+- [ ] Check LinkedIn's job-search location on the account (it defaults to Amsterdam)
+- [ ] After a few runs: drop keywords that never find anything new
+
 ## 1b. More Bangladeshi companies
 - [x] Confirmed Bdjobs + LinkedIn already search every employer (Bdjobs just has few SQA posts: "SQA" = 3 results)
 - [x] Probed ~110 BD employers on Greenhouse/Lever/Ashby/Workable/SmartRecruiters → none new (only Field Nation, already watched)
